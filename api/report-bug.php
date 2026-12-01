@@ -16,8 +16,8 @@ $allowedOrigin = 'https://openzootcg.com';
 $isLocalhost = str_contains($origin, 'localhost') || str_contains($referer, 'localhost');
 if (!$isLocalhost && $origin !== $allowedOrigin && !str_starts_with($referer, $allowedOrigin)) fail(403, 'Forbidden');
 
-$raw = file_get_contents('php://input', false, null, 0, 20001);
-if ($raw === false || strlen($raw) > 20000) fail(413, 'Report too large');
+$raw = file_get_contents('php://input', false, null, 0, 620001);
+if ($raw === false || strlen($raw) > 620000) fail(413, 'Report too large');
 $input = json_decode($raw, true);
 if (!is_array($input)) fail(400, 'Invalid JSON');
 
@@ -81,6 +81,28 @@ if (is_array($context['log'] ?? null)) {
 $body = "**Player report from the play page**\n\n" . $description . "\n\n### Match\n\n"
   . ($lines ? implode("\n", $lines) : '- (not in a match)');
 if ($log) $body .= "\n\n### Last log lines\n\n```\n" . implode("\n", $log) . "\n```";
+
+$shot = $input['screenshot'] ?? '';
+if (is_string($shot) && $shot !== '') {
+  $bytes = base64_decode($shot, true);
+  $info = $bytes !== false && strlen($bytes) <= 450000 && str_starts_with($bytes, "\xFF\xD8\xFF") ? @getimagesizefromstring($bytes) : false;
+  $saved = false;
+  if ($info && $info[2] === IMAGETYPE_JPEG && $info[0] <= 2000 && $info[1] <= 2000) {
+    $dir = __DIR__ . '/reports';
+    if (!is_dir($dir)) @mkdir($dir, 0755);
+    // Pictures older than 180 days are removed.
+    foreach (glob($dir . '/*.jpg') ?: [] as $old) {
+      if (filemtime($old) < $now - 180 * 86400) @unlink($old);
+    }
+    $name = bin2hex(random_bytes(16)) . '.jpg';
+    if (@file_put_contents($dir . '/' . $name, $bytes) !== false) {
+      $base = rtrim($config['report_images_url'] ?? 'https://openzootcg.com/api/reports', '/');
+      $body .= "\n\n### Screenshot\n\n![screenshot]({$base}/{$name})";
+      $saved = true;
+    }
+  }
+  if (!$saved) $body .= "\n\n### Screenshot\n\n(sent, but it could not be saved)";
+}
 
 $firstLine = trim(strtok($description, "\n"));
 $title = '[Player report] ' . mb_substr($firstLine, 0, 70) . (mb_strlen($firstLine) > 70 ? '…' : '');
