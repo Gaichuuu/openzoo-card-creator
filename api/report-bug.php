@@ -59,6 +59,9 @@ $fields = [
   'Game version' => 'game_version', 'Mode' => 'match_mode', 'Player deck' => 'player_deck',
   'Opponent deck' => 'opponent_deck', 'Round' => 'round', 'Turn' => 'turn', 'Phase' => 'phase',
   'Open prompt' => 'selector', 'Player LP' => 'lp_player', 'Opponent LP' => 'lp_opponent',
+  'Player board' => 'board_player', 'Opponent board' => 'board_opponent', 'Player hand' => 'hand_player',
+  'Opponent hand' => 'hand_opponent', 'Match seconds' => 'match_seconds', 'Frames a second' => 'fps',
+  'Worst frame (ms)' => 'frame_worst_ms', 'AI thinking for (s)' => 'ai_thinking_seconds',
 ];
 $lines = [];
 foreach ($fields as $label => $key) {
@@ -69,6 +72,30 @@ $browser = clean($input['browser'] ?? '', 300);
 if ($browser !== '') $lines[] = "- **Browser:** {$browser}";
 $screen = clean($input['screen'] ?? '', 20);
 if ($screen !== '') $lines[] = "- **Window:** {$screen}";
+$machine = is_array($input['machine'] ?? null) ? $input['machine'] : [];
+$machineFields = ['Canvas' => 'canvas', 'Pixel ratio' => 'pixel_ratio', 'CPU cores' => 'cores', 'GPU' => 'gpu'];
+foreach ($machineFields as $label => $key) {
+  $value = clean($machine[$key] ?? '', 160);
+  if ($value !== '' && $value !== '0') $lines[] = "- **{$label}:** {$value}";
+}
+if (!empty($machine['fullscreen'])) $lines[] = '- **Fullscreen:** yes';
+
+if (is_array($context['opponent_hand_cards'] ?? null)) {
+  $hand = [];
+  foreach (array_slice($context['opponent_hand_cards'], 0, 40) as $name) {
+    $name = clean($name, 60);
+    if ($name !== '') $hand[] = $name;
+  }
+  if ($hand) $lines[] = '- **Opponent hand cards:** ' . implode(', ', $hand);
+}
+
+$decisions = [];
+if (is_array($context['ai_decisions'] ?? null)) {
+  foreach (array_slice($context['ai_decisions'], -5) as $row) {
+    $row = clean($row, 600);
+    if ($row !== '') $decisions[] = $row;
+  }
+}
 
 $log = [];
 if (is_array($context['log'] ?? null)) {
@@ -80,6 +107,7 @@ if (is_array($context['log'] ?? null)) {
 
 $body = "**Player report from the play page**\n\n" . $description . "\n\n### Match\n\n"
   . ($lines ? implode("\n", $lines) : '- (not in a match)');
+if ($decisions) $body .= "\n\n### AI's last decisions\n\n```\n" . implode("\n", $decisions) . "\n```";
 if ($log) $body .= "\n\n### Last log lines\n\n```\n" . implode("\n", $log) . "\n```";
 
 $shot = $input['screenshot'] ?? '';
