@@ -36,3 +36,5 @@ PRODUCT.md
 .deploy.env
 sitemap.xml
 api/config.php
+.deploy-announced.json
+.deploy-announce-*.md
