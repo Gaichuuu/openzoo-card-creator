@@ -10,6 +10,20 @@
     <link rel="preload" href="/fonts/EBGaramond-Medium.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/EBGaramond-Bold.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ArchivoBlack-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      (function () {
+        var GA_ID = 'G-L4WSRB3CXY';
+        if (location.hostname !== 'openzootcg.com') return;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { dataLayer.push(arguments); };
+        gtag('js', new Date());
+        gtag('config', GA_ID);
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+        document.head.appendChild(s);
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
