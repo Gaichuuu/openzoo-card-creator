@@ -31,9 +31,12 @@ if [ ! -f "${BUILD_DIR}/index.html" ] || ! ls "${BUILD_DIR}"/Build/*.loader.js >
   exit 1
 fi
 
+node "${PROJECT_ROOT}/scripts/announce.mjs" prepare play "${BUILD_DIR}"
+
 echo "==> Build: ${BUILD_DIR} ($(du -sh "${BUILD_DIR}" | cut -f1))"
 echo "==> Uploading to ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DIR}/play/ ..."
 ssh "${DEPLOY_USER}@${DEPLOY_HOST}" "mkdir -p ${DEPLOY_DIR}/play"
 chmod -R u+rwX,go+rX "${BUILD_DIR}"
 rsync -avz --delete "${BUILD_DIR}/" "${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DIR}/play/"
 echo "==> Done: https://${EXPECTED_DOMAIN}/play/"
+node "${PROJECT_ROOT}/scripts/announce.mjs" post play "${BUILD_DIR}"

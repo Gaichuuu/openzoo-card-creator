@@ -38,6 +38,8 @@ fi
 
 REMOTE="${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}"
 
+node "${PROJECT_ROOT}/scripts/announce.mjs" prepare site
+
 echo "==> Building project..."
 cd "$PROJECT_ROOT"
 npm run build
@@ -70,5 +72,7 @@ if [ "$SITE_ONLY" = false ]; then
   rsync -avz nginx/openzootcg.com/nginx.conf "${DEPLOY_USER}@${DEPLOY_HOST}:~/nginx/openzootcg.com/nginx.conf"
   echo "Note: nginx config changes need Reload HTTP in the DreamHost panel."
 fi
+
+node "${PROJECT_ROOT}/scripts/announce.mjs" post site
 
 echo "==> Deploy complete!"
