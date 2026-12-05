@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { faceUrl, trinketUrl, type CcCard, type CcData } from '@/lib/cryptidClash';
-import { cleanDeckName, deckCodeReason, readDeckCode, type Deck } from '@/lib/deckCode';
+import { cleanDeckName, deckCodeReason, readDeckCode, DECK_NAME_MAX, type Deck } from '@/lib/deckCode';
+import { CardBackBackdrop } from '@/components/CardBackBackdrop';
 import { CREATOR_MAX } from '@/lib/deckRecord';
 import { countOf, whyNot, whyNotTrinket } from '@/lib/deckRules';
 import { CardRules, CardStepper } from './CardTile';
@@ -17,7 +18,7 @@ function Modal({ label, onClose, backdrop, className, children }: { label: strin
   );
 }
 
-export function Dialog({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Dialog({ title, titleExtra, onClose, children, wide = false }: { title: string; titleExtra?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <Modal
       label={title}
@@ -25,7 +26,8 @@ export function Dialog({ title, onClose, children, wide = false }: { title: stri
       backdrop="bg-navy-990/85"
       className={`bg-panel-v border border-gold-600 w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-5 font-body`}
     >
-      <div className="flex items-center mb-3">
+      <div className="flex items-center gap-2.5 mb-3">
+        {titleExtra}
         <h2 className="font-title font-normal text-lg text-gold-400 m-0 flex-1 uppercase tracking-[.06em]">{title}</h2>
         <button onClick={onClose} className="text-gray-400 hover:text-white cursor-pointer text-2xl leading-none w-9 h-9" aria-label="Close">
           &times;
@@ -141,42 +143,57 @@ export function TrinketDialog({ data, deck, onPick, onClose }: { data: CcData; d
   );
 }
 
+const PUBLISH_DIALOG = 'oz-panel-in relative bg-navy-900 bg-panel-v max-w-140 w-full mx-4 border border-gold-600 shadow-[0_28px_70px_rgba(0,0,0,.65)] font-body';
+const PUBLISH_LABEL = 'font-title text-[11px] text-gold-400 uppercase tracking-[.16em]';
+const PUBLISH_INPUT = 'w-full bg-navy-950 text-white text-[15px] px-3 py-2.5';
+
 export function PublishDialog({
-  name, creator, updating, busy, error, onCreator, onPublish, onClose,
+  name, creator, updating, busy, error, onName, onCreator, onPublish, onClose,
 }: {
   name: string;
   creator: string;
   updating: boolean;
   busy: boolean;
   error: string;
+  onName: (name: string) => void;
   onCreator: (creator: string) => void;
   onPublish: () => void;
   onClose: () => void;
 }) {
+  const close = () => {
+    if (!busy) onClose();
+  };
+  useEscape(close);
+  const named = cleanDeckName(name) !== '';
   return (
-    <Dialog title={updating ? 'Update your deck' : 'Publish your deck'} onClose={onClose}>
-      <p className="m-0 mb-3 text-[15px] text-gray-300">
-        {updating
-          ? 'Your changes go to the same page.'
-          : 'Your deck gets a page anyone can open, and appears in the list of decks. No account is needed. You can change it later from this browser only.'}
-      </p>
-      <div className="flex flex-col gap-1 mb-3">
-        <span className="font-title font-normal text-xs tracking-[.14em] uppercase text-gold-400">Deck</span>
-        <span className="text-white text-lg">{cleanDeckName(name)}</span>
+    <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className="oz-fade-in absolute inset-0 pointer-events-none">
+        <CardBackBackdrop opacity={0.09} />
       </div>
-      <label className="flex flex-col gap-1">
-        <span className="font-title font-normal text-xs tracking-[.14em] uppercase text-gold-400">Your name (optional)</span>
-        <input value={creator} maxLength={CREATOR_MAX} onChange={(e) => onCreator(e.target.value)} placeholder="Anonymous" className="input-plain font-sans text-sm px-2 py-1.5" />
-      </label>
-      {error && <p className="m-0 mt-2 text-sm text-crimson-300">{error}</p>}
-      <div className="mt-4 flex justify-end gap-2.5">
-        <button onClick={onClose} className="btn-tertiary font-title uppercase text-xs tracking-[.07em] px-4 py-2.25">
-          Cancel
+      <div role="dialog" aria-modal="true" aria-label={updating ? 'Update deck' : 'Publish deck'} className={PUBLISH_DIALOG}>
+        <button onClick={close} className="absolute top-2 right-2.5 w-7.5 h-7.5 flex items-center justify-center text-gold-400 hover:text-gold-100 transition-colors text-[22px] leading-none" aria-label="Close">
+          &times;
         </button>
-        <button onClick={onPublish} disabled={busy} className="btn-primary font-title uppercase text-xs tracking-[.07em] px-4.5 py-2.25">
-          {busy ? 'Publishing...' : updating ? 'Update' : 'Publish'}
-        </button>
+        <div className="pt-5 px-6.5 pb-4 border-b border-navy-600">
+          <h2 className="text-gold-gradient font-title font-normal text-2xl m-0 mr-8.5">{updating ? 'Update Deck' : 'Publish Deck'}</h2>
+        </div>
+        <div className="pt-5.5 px-6.5 pb-6 flex flex-col gap-5.5">
+          <label className="flex flex-col gap-1.5">
+            <span className={PUBLISH_LABEL}>Deck name</span>
+            <input autoFocus value={name} maxLength={DECK_NAME_MAX} onChange={(e) => onName(e.target.value)} placeholder="Name your deck" className={PUBLISH_INPUT} />
+          </label>
+          <label className="flex flex-col gap-1.5">
+            <span className={PUBLISH_LABEL}>Created by (optional)</span>
+            <input value={creator} maxLength={CREATOR_MAX} onChange={(e) => onCreator(e.target.value)} placeholder="Nickname" className={PUBLISH_INPUT} />
+          </label>
+          {error && <div className="text-crimson-300 text-sm">{error}</div>}
+        </div>
+        <div className="flex items-center justify-end px-6.5 py-4 border-t border-navy-600 bg-navy-950">
+          <button onClick={onPublish} disabled={busy || !named} title={named ? undefined : 'Name your deck'} className="btn-primary px-7.5 py-3 text-[13px]">
+            {busy ? (updating ? 'Updating...' : 'Publishing...') : updating ? 'Update' : 'Publish'}
+          </button>
+        </div>
       </div>
-    </Dialog>
+    </div>
   );
 }

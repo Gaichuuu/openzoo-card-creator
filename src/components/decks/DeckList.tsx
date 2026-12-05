@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { faceUrl, trinketUrl, type CcCard, type CcData } from '@/lib/cryptidClash';
 import { DECK_NAME_MAX, type Deck } from '@/lib/deckCode';
-import { MAX_TRINKETS, MIN_CARDS, aurasOf, kindCounts, sortedLines, total, whyNot } from '@/lib/deckRules';
+import { MAX_TRINKETS, MIN_CARDS, aurasOf, groupedLines, kindCounts, sortedLines, total, whyNot } from '@/lib/deckRules';
 import { CostPips } from './CardTile';
 import { SECTION_BUTTON, SECTION_LABEL } from '@/components/card-editor/editorStyles';
 import { AuraRow } from './deckParts';
@@ -14,6 +14,7 @@ interface DeckListProps {
   data: CcData;
   deck: Deck;
   readOnly?: boolean;
+  grouped?: boolean; 
   onName?: (name: string) => void;
   onAdd?: (card: CcCard, art: number) => void;
   onRemove?: (card: CcCard, art: number) => void;
@@ -22,10 +23,11 @@ interface DeckListProps {
   onPickTrinket?: () => void;
 }
 
-export function DeckList({ data, deck, readOnly = false, onName, onAdd, onRemove, onZoom, onRemoveTrinket, onPickTrinket }: DeckListProps) {
+export function DeckList({ data, deck, readOnly = false, grouped = false, onName, onAdd, onRemove, onZoom, onRemoveTrinket, onPickTrinket }: DeckListProps) {
   const lines = useMemo(() => sortedLines(deck, data.cards), [deck, data.cards]);
   const n = total(deck);
   const kinds = useMemo(() => kindCounts(deck, data.cards), [deck, data.cards]);
+  const groups = useMemo(() => (grouped ? groupedLines(deck, data.cards) : [{ label: '', n: 0, lines }]), [grouped, deck, data.cards, lines]);
   const trinkets = deck.trinkets.flatMap((id) => data.trinkets.filter((t) => t.id === id));
 
   return (
@@ -53,7 +55,7 @@ export function DeckList({ data, deck, readOnly = false, onName, onAdd, onRemove
           <span className="text-gray-400"> / {MIN_CARDS} minimum</span>
         </span>
       </div>
-      {kinds.length > 0 && (
+      {!grouped && kinds.length > 0 && (
         <p className="m-0 text-[11px] text-gray-400 tabular-nums">
           {kinds.map((k, i) => (
             <span key={k.label}>
@@ -69,8 +71,16 @@ export function DeckList({ data, deck, readOnly = false, onName, onAdd, onRemove
           {readOnly ? 'This deck has no cards.' : 'No cards yet. Add cards from the pool, or import a deck code.'}
         </div>
       ) : (
+        groups.map((g) => (
+        <div key={g.label}>
+        {g.label && (
+          <div className="mt-2 mb-0.5 flex items-baseline gap-1.5 text-[11px] uppercase tracking-wider">
+            <span className="text-gold-400 font-semibold">{g.label}</span>
+            <span className="text-gray-400 tabular-nums">{g.n}</span>
+          </div>
+        )}
         <ul className="list-none m-0 p-0 flex flex-col">
-          {lines.map(({ card, art, count }) => (
+          {g.lines.map(({ card, art, count }) => (
             <li key={`${card.id}#${art}`} className="flex items-center gap-2 py-1 border-b border-navy-700 font-sans text-[13px]">
               <span className={`w-4 text-right tabular-nums shrink-0 ${count > 1 ? 'text-gold-100 font-bold' : 'text-gray-400'}`}>{count}</span>
               <button onClick={() => onZoom(card, art)} className="shrink-0 cursor-pointer" aria-label={`Look at ${card.name}`}>
@@ -102,6 +112,8 @@ export function DeckList({ data, deck, readOnly = false, onName, onAdd, onRemove
             </li>
           ))}
         </ul>
+        </div>
+        ))
       )}
 
       </div>

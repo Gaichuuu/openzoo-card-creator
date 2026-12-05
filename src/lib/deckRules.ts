@@ -119,6 +119,15 @@ export function kindCounts(deck: Deck, cards: CcCard[]): { label: string; n: num
     .map((t) => ({ label: KIND_NAMES[t][counts.get(t) === 1 ? 0 : 1], n: counts.get(t)! }));
 }
 
+export function groupedLines(deck: Deck, cards: CcCard[]): { label: string; n: number; lines: ReturnType<typeof sortedLines> }[] {
+  const lines = sortedLines(deck, cards);
+  return (Object.keys(KIND_NAMES) as CcCard['type'][]).flatMap((type) => {
+    const of = lines.filter((l) => l.card.type === type);
+    const n = of.reduce((sum, l) => sum + l.count, 0);
+    return of.length > 0 ? [{ label: KIND_NAMES[type][n === 1 ? 0 : 1], n, lines: of }] : [];
+  });
+}
+
 export function aurasOf(deck: Deck, cards: CcCard[]): string[] {
   const byId = new Map(cards.map((c) => [c.id, c]));
   const counts = new Map<string, number>();

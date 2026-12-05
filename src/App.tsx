@@ -10,7 +10,6 @@ import { ResourcesPage } from '@/components/resources/ResourcesPage';
 const HoloLab = lazy(() => import('@/components/holo-lab/HoloLab'));
 const DecksPage = lazy(() => import('@/components/decks/DecksPage').then((m) => ({ default: m.DecksPage })));
 const DeckBuilderPage = lazy(() => import('@/components/decks/DeckBuilderPage').then((m) => ({ default: m.DeckBuilderPage })));
-const DeckPage = lazy(() => import('@/components/decks/DeckPage').then((m) => ({ default: m.DeckPage })));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -39,7 +38,7 @@ function App() {
         <Route path="/resources" element={<ResourcesPage />} />
         <Route path="/decks" element={<Suspense fallback={null}><DecksPage /></Suspense>} />
         <Route path="/decks/build" element={<Suspense fallback={null}><DeckBuilderPage /></Suspense>} />
-        <Route path="/decks/:id" element={<Suspense fallback={null}><DeckPage /></Suspense>} />
+        <Route path="/decks/:id" element={<Suspense fallback={null}><DecksPage /></Suspense>} />
         <Route path="/holo-lab" element={<Suspense fallback={null}><HoloLab /></Suspense>} />
       </Routes>
     </BrowserRouter>

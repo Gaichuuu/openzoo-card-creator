@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { CcData } from '@/lib/cryptidClash';
+import { readDeckCode } from '@/lib/deckCode';
+import type { PublishedDeck } from '@/lib/deckRecord';
 
 export const ACTION = 'btn-tertiary font-title uppercase text-[11px] tracking-[.07em] px-3 py-2';
 
@@ -28,4 +31,8 @@ export function useEscape(onClose: () => void): void {
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [onClose]);
+}
+
+export function useDecodedDeck(deck: PublishedDeck | null | undefined, data: CcData | null): ReturnType<typeof readDeckCode> | null {
+  return useMemo(() => (deck && data ? readDeckCode(deck.code, data.table) : null), [deck, data]);
 }

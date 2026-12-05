@@ -51,6 +51,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
   const trinketIds = useMemo(() => data.trinkets.map((t) => t.id), [data.trinkets]);
   const count = total(deck);
   const why = useMemo(() => problem(deck, data.cards), [deck, data.cards]);
+  const whyNotPublish = useMemo(() => problem({ ...deck, name: deck.name.trim() || 'Unnamed' }, data.cards), [deck, data.cards]);
   const code = useMemo(() => (why === null ? writeDeckCode({ ...deck, name: cleanDeckName(deck.name) }, data.table) : ''), [why, deck, data.table]);
   const noCode = why !== null ? `No code yet: ${why.charAt(0).toLowerCase()}${why.slice(1)}` : undefined;
 
@@ -118,7 +119,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
       }
       published({ id, name: cleanDeckName(deck.name) });
       setDialog(null);
-      navigate(`/decks/${id}`);
+      navigate('/decks');
     } catch (e) {
       console.warn('Publishing the deck failed:', e);
       setPublishError(
@@ -204,8 +205,8 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
 
       <button
         className="btn-primary font-title uppercase text-xs tracking-[.09em] px-4 py-2.5 w-full"
-        disabled={why !== null}
-        title={why ?? undefined}
+        disabled={whyNotPublish !== null}
+        title={whyNotPublish ?? undefined}
         onClick={() => {
           setPublishError('');
           setDialog('publish');
@@ -285,6 +286,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
           updating={editing !== null}
           busy={busy}
           error={publishError}
+          onName={(name) => setDeck({ ...useDeckStore.getState().deck, name })}
           onCreator={setCreator}
           onPublish={publish}
           onClose={() => setDialog(null)}
