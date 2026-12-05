@@ -29,6 +29,29 @@ service cloud.firestore {
         && resource.data.get('ownerUid', null) == request.auth.uid;
     }
 
+    // Published decks (Cryptid Clash deck codes): the cards' rules
+    match /decks/{deckId} {
+      allow read: if true;
+
+      allow create: if
+        isValidDeckDocument(request.resource.data)
+        && request.resource.data.id == deckId
+        && request.auth != null
+        && request.resource.data.ownerUid == request.auth.uid;
+
+      // Owner-only update; ownerUid/id/createdAt are immutable
+      allow update: if
+        request.auth != null
+        && resource.data.get('ownerUid', null) == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.id == resource.data.id
+        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidDeckDocument(request.resource.data);
+
+      // No deletes: a published deck stays published
+      allow delete: if false;
+    }
+
     // Community custom icons
     match /customIcons/{iconId} {
       allow read: if true;
@@ -54,6 +77,33 @@ function isValidCardDocument(data) {
     && (!('tribe' in data) || (data.tribe is string && data.tribe.size() <= 40))
     // Enforce reasonable document size (Firestore 1MB limit, but we want much less)
     && request.resource.size() < 500000;
+}
+
+function isValidDeckDocument(data) {
+  return data.keys().hasAll(['id', 'game', 'name', 'creator', 'code', 'cardCount', 'auras', 'createdAt', 'updatedAt', 'ownerUid', 'remixedFrom', 'remixedFromName'])
+    && data.keys().hasOnly(['id', 'game', 'name', 'creator', 'code', 'cardCount', 'auras', 'createdAt', 'updatedAt', 'ownerUid', 'remixedFrom', 'remixedFromName'])
+    && data.id is string
+    && data.ownerUid is string
+    && data.game == 'cryptid-clash'
+    && data.name is string
+    && data.name.size() >= 1
+    && data.name.size() <= 32
+    && data.creator is string
+    && data.creator.size() <= 40
+    && data.code is string
+    && data.code.matches('^CC1-[A-Za-z0-9_-]+$')
+    && data.code.size() <= 3000
+    && data.cardCount is int
+    && data.cardCount >= 0
+    && data.cardCount <= 99
+    && data.auras is list
+    && data.auras.size() <= 12
+    && data.createdAt is timestamp
+    && data.updatedAt is timestamp
+    && (data.remixedFrom == null || (data.remixedFrom is string && data.remixedFrom.size() <= 64))
+    && data.remixedFromName is string
+    && data.remixedFromName.size() <= 32
+    && request.resource.size() < 10000;
 }
 
 function isValidCustomIcon(data) {

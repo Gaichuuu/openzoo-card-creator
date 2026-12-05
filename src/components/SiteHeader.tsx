@@ -68,15 +68,15 @@ export function SiteHeader({ sticky = false }: SiteHeaderProps) {
       </nav>
       <Link
         to="/create"
-        className="btn-primary [--btn-drop:2px] px-3 py-2 md:px-4.5 md:py-2.25 text-xs tracking-[.09em] shrink-0"
+        className="btn-primary [--btn-drop:2px] ml-auto md:ml-0 px-3 py-2 md:px-4.5 md:py-2.25 text-xs tracking-[.09em] shrink-0"
       >
         <span className="hidden sm:inline">Card Editor</span>
         <span className="sm:hidden">Create</span>
       </Link>
-      <div className="flex-1" />
-      <Link to="/gallery" className={`md:hidden text-[15px] ${linkClass('/gallery')}`}>
-        Gallery
-      </Link>
+      <a href="/play/" className="btn-gold [--btn-drop:2px] px-3 py-2 md:px-4.5 md:py-2.25 text-xs tracking-[.09em] shrink-0">
+        Play
+      </a>
+      <div className="hidden md:block flex-1" />
       <button
         onClick={() => setMenuOpen(!menuOpen)}
         className="md:hidden w-11 h-11 -mr-2 flex items-center justify-center text-gray-300 shrink-0"
@@ -95,7 +95,7 @@ export function SiteHeader({ sticky = false }: SiteHeaderProps) {
       </button>
       {menuOpen && (
         <nav className="md:hidden absolute top-full left-0 right-0 z-20 flex flex-col bg-navy-950 border-b border-navy-600 py-1.5">
-          {NAV_LINKS.filter(({ to }) => to !== '/gallery').map(({ label, to }) => (
+          {NAV_LINKS.map(({ label, to }) => (
             <Link key={to} to={to} className={`px-5 py-3 text-[15px] ${linkClass(to)}`}>
               {label}
             </Link>

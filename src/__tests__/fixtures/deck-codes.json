@@ -1,0 +1,150 @@
+{
+    "cases": [
+        {
+            "name": "flame starter",
+            "deck": {
+                "name": "Flame",
+                "lines": [
+                    {
+                        "card": "bookmark",
+                        "art": 0,
+                        "count": 2
+                    },
+                    {
+                        "card": "desert",
+                        "art": 0,
+                        "count": 2
+                    },
+                    {
+                        "card": "explosive-rabbit",
+                        "art": 0,
+                        "count": 5
+                    },
+                    {
+                        "card": "fireball",
+                        "art": 0,
+                        "count": 5
+                    },
+                    {
+                        "card": "flame-aura",
+                        "art": 0,
+                        "count": 12
+                    },
+                    {
+                        "card": "griddlegreaser-pete",
+                        "art": 0,
+                        "count": 1
+                    },
+                    {
+                        "card": "headless-coal-miner",
+                        "art": 0,
+                        "count": 2
+                    },
+                    {
+                        "card": "new-beginnings",
+                        "art": 0,
+                        "count": 1
+                    },
+                    {
+                        "card": "piasa-bird",
+                        "art": 0,
+                        "count": 1
+                    },
+                    {
+                        "card": "the-green-fireballs",
+                        "art": 0,
+                        "count": 5
+                    },
+                    {
+                        "card": "toxic-water",
+                        "art": 0,
+                        "count": 2
+                    },
+                    {
+                        "card": "unending-fire-crystal",
+                        "art": 0,
+                        "count": 1
+                    },
+                    {
+                        "card": "wildfire",
+                        "art": 0,
+                        "count": 1
+                    }
+                ],
+                "trinkets": [
+                    "coal"
+                ]
+            },
+            "code": "CC1-AQVGbGFtZQ0WAAIoAAI3AAU8AAU9AAxQAAFVAAJ6AAGHAQABqQEABa0BAAKwAQABugEAAQEGug"
+        },
+        {
+            "name": "alternate art",
+            "deck": {
+                "name": "Two arts",
+                "lines": [
+                    {
+                        "card": "ocean",
+                        "art": 0,
+                        "count": 1
+                    },
+                    {
+                        "card": "ocean",
+                        "art": 1,
+                        "count": 2
+                    },
+                    {
+                        "card": "squonk",
+                        "art": 0,
+                        "count": 1
+                    }
+                ],
+                "trinkets": []
+            },
+            "code": "CC1-AQhUd28gYXJ0cwN_AAF_AQKfAQABAO8"
+        },
+        {
+            "name": "four trinkets",
+            "deck": {
+                "name": "Four Trinkets",
+                "lines": [
+                    {
+                        "card": "frost-aura",
+                        "art": 0,
+                        "count": 4
+                    }
+                ],
+                "trinkets": [
+                    "acorn",
+                    "banana",
+                    "coal",
+                    "orange_pumpkin"
+                ]
+            },
+            "code": "CC1-AQ1Gb3VyIFRyaW5rZXRzAUYABAQBBAYTfQ"
+        },
+        {
+            "name": "empty",
+            "deck": {
+                "name": "Empty",
+                "lines": [],
+                "trinkets": []
+            },
+            "code": "CC1-AQVFbXB0eQAAUQ"
+        },
+        {
+            "name": "a name of other alphabets",
+            "deck": {
+                "name": "Dëck ✦ 火",
+                "lines": [
+                    {
+                        "card": "frost-aura",
+                        "art": 0,
+                        "count": 1
+                    }
+                ],
+                "trinkets": []
+            },
+            "code": "CC1-AQ1Ew6tjayDinKYg54GrAUYAAQB7"
+        }
+    ]
+}

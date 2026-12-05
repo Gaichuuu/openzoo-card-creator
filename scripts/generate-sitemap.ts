@@ -18,6 +18,8 @@ function generateSitemap(): string {
   urls.push({ loc: BASE_URL, priority: "1.0", changefreq: "weekly" });
   urls.push({ loc: `${BASE_URL}/create`, priority: "0.9", changefreq: "weekly" });
   urls.push({ loc: `${BASE_URL}/gallery`, priority: "0.8", changefreq: "daily" });
+  urls.push({ loc: `${BASE_URL}/decks`, priority: "0.7", changefreq: "daily" });
+  urls.push({ loc: `${BASE_URL}/decks/build`, priority: "0.7", changefreq: "monthly" });
   urls.push({ loc: `${BASE_URL}/about`, priority: "0.5", changefreq: "monthly" });
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>

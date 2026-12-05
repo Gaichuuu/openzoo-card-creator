@@ -17,6 +17,7 @@ Web-based card creator for the OpenZoo trading card game. Design custom cards in
 - **Image Export:** PNG or SVG at 384, 768, or 1152 dpi. Optional 3.5mm print bleed and white mask
 - **JSON Support:** ability to export/import cards as JSON
 - **Gallery:** publish, browse, remix, and edit or delete your own published cards. Filter by tags, type, aura, terra, traits. Search, sort, and tile-density options
+- **Decks:** build Cryptid Clash decks from the game's card pool
 - **Rulebook:** full rulebook with table of contents and keyword tooltips
 - **Resources:** individual card assets available for download
 - **Home Page:** shows recently published cards and 3d model
@@ -138,6 +139,7 @@ src/
 │   ├── card-renderer/   # Core rendering engine (CardRenderer, ZoneRenderer, TextParser)
 │   ├── card-editor/     # Editor UI (sidebar, controls, export)
 │   ├── gallery/         # Community gallery (grid, filters, detail modal)
+│   ├── decks/           # Cryptid Clash deck builder
 │   ├── holo-lab/        # Holo Lab: 3D and gallery holo previews
 │   ├── rulebook/        # In-app rulebook (TOC, keyword tooltips)
 │   ├── resources/       # Downloads & resources page
@@ -153,6 +155,9 @@ src/
 │   ├── firebase.ts      # Firebase initialization
 │   ├── exportUtils.ts   # Shared export constants + utilities
 │   ├── galleryService.ts
+│   ├── deckCode.ts      # Cryptid Clash deck codes (CC1-...), shared format with the game
+│   ├── deckRules.ts     # Deck rules (Spellbook Limit, 40-card minimum, Trinkets)
+│   ├── deckService.ts   # Published decks (Firestore)
 │   ├── effectComposer.ts
 │   ├── holo/            # Holo foil pattern generator, shading, export
 │   └── ...

@@ -34,11 +34,19 @@ function parse_firestore_fields(array $fields): array {
 }
 
 function fetch_card(string $cardId, string $projectId): ?array {
-  if (!preg_match(CARD_ID_PATTERN, $cardId)) {
+  return fetch_doc('cards', $cardId, $projectId);
+}
+
+function fetch_deck(string $deckId, string $projectId): ?array {
+  return fetch_doc('decks', $deckId, $projectId);
+}
+
+function fetch_doc(string $collection, string $id, string $projectId): ?array {
+  if (!preg_match(CARD_ID_PATTERN, $id)) {
     return null;
   }
 
-  $url = "https://firestore.googleapis.com/v1/projects/{$projectId}/databases/(default)/documents/cards/{$cardId}";
+  $url = "https://firestore.googleapis.com/v1/projects/{$projectId}/databases/(default)/documents/{$collection}/{$id}";
 
   $ch = curl_init($url);
   curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
@@ -57,6 +65,23 @@ function fetch_card(string $cardId, string $projectId): ?array {
 
 function get_card_display_name(array $card): string {
   return str_replace("\n", ' ', $card['cardName'] ?? 'Untitled');
+}
+
+// "40 cards | Flame / Frost | by Sam"
+function build_deck_description(array $deck): string {
+  $parts = [];
+  $count = (int)($deck['cardCount'] ?? 0);
+  $parts[] = $count === 1 ? '1 card' : "{$count} cards";
+
+  if (!empty($deck['auras']) && is_array($deck['auras'])) {
+    $parts[] = implode(' / ', array_map(fn($a) => ucfirst((string)$a), $deck['auras']));
+  }
+
+  if (!empty($deck['creator'])) {
+    $parts[] = 'by ' . $deck['creator'];
+  }
+
+  return implode(' | ', $parts);
 }
 
 function build_card_description(array $card): string {
