@@ -49,6 +49,8 @@ if [ "$SITE_ONLY" = false ]; then
   firebase deploy --only firestore:indexes --project openzoo
 fi
 
+rm -rf dist/cryptid-clash/faces dist/cryptid-clash/trinkets
+
 echo "==> Generating sitemap..."
 npx tsx scripts/generate-sitemap.ts
 

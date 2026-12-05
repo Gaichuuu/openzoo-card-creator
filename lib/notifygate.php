@@ -13,6 +13,14 @@ function is_card_update(array $card): bool {
   return $updated - $created > NOTIFY_UPDATE_SLACK;
 }
 
+function notify_once_ok(string $id, string $dir): bool {
+  if (!@mkdir($dir, 0755, true) && !is_dir($dir)) return true;
+  $file = $dir . '/' . md5($id);
+  if (is_file($file)) return false;
+  @file_put_contents($file, (string)time());
+  return true;
+}
+
 function notify_gate_ok(string $cardId, bool $isUpdate, int $now, string $dir): bool {
   if (!@mkdir($dir, 0755, true) && !is_dir($dir)) return true;
   $file = $dir . '/' . md5($cardId);

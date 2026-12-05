@@ -63,6 +63,45 @@ require_once dirname(__DIR__) . '/lib/firestore.php';
 require_once dirname(__DIR__) . '/lib/notifygate.php';
 
 $input = json_decode(file_get_contents('php://input'), true);
+
+$deckId = $input['deckId'] ?? '';
+if ($deckId !== '') {
+  if (!is_string($deckId) || !preg_match(CARD_ID_PATTERN, $deckId)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Invalid deckId']);
+    exit;
+  }
+
+  $deck = fetch_deck($deckId, $projectId);
+  if (!$deck) {
+    http_response_code(404);
+    echo json_encode(['error' => 'Deck not found']);
+    exit;
+  }
+
+  if (is_card_update($deck)) {
+    echo json_encode(['ok' => true, 'skipped' => 'deck update']);
+    exit;
+  }
+  if (!notify_once_ok($deckId, sys_get_temp_dir() . '/openzoo-notify-deck')) {
+    echo json_encode(['ok' => true, 'skipped' => 'already posted']);
+    exit;
+  }
+
+  $embed = [
+    'author' => ['name' => 'New Cryptid Clash deck'],
+    'title' => mb_substr(str_replace("\n", ' ', $deck['name'] ?? 'Untitled deck'), 0, 256),
+    'url' => "https://openzootcg.com/decks/{$deckId}",
+    'description' => mb_substr(build_deck_description($deck), 0, 300),
+    'color' => 0xDAAA00,
+    'footer' => ['text' => 'OpenZoo TCG'],
+    'timestamp' => date('c'),
+  ];
+  post_discord($webhookUrl, $embed);
+  echo json_encode(['ok' => true]);
+  exit;
+}
+
 $cardId = $input['cardId'] ?? '';
 
 if (!$cardId || !preg_match(CARD_ID_PATTERN, $cardId)) {
@@ -106,15 +145,18 @@ if ($thumbnailUrl) {
   $embed['image'] = ['url' => $thumbnailUrl];
 }
 
-$payload = json_encode(['embeds' => [$embed]], JSON_UNESCAPED_SLASHES);
-
-$ch = curl_init($webhookUrl);
-curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-curl_setopt($ch, CURLOPT_POST, true);
-curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
-curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
-curl_setopt($ch, CURLOPT_TIMEOUT, 5);
-curl_exec($ch);
-curl_close($ch);
+post_discord($webhookUrl, $embed);
 
 echo json_encode(['ok' => true]);
+
+function post_discord(string $webhookUrl, array $embed): void {
+  $payload = json_encode(['embeds' => [$embed]], JSON_UNESCAPED_SLASHES);
+  $ch = curl_init($webhookUrl);
+  curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+  curl_setopt($ch, CURLOPT_POST, true);
+  curl_setopt($ch, CURLOPT_POSTFIELDS, $payload);
+  curl_setopt($ch, CURLOPT_HTTPHEADER, ['Content-Type: application/json']);
+  curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+  curl_exec($ch);
+  curl_close($ch);
+}

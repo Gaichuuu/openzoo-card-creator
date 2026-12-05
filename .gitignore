@@ -21,6 +21,8 @@ CLAUDE.md
 DESIGN.md
 PRODUCT.md
 .impeccable/
+/public/cryptid-clash/faces/
+/public/cryptid-clash/trinkets/
 
 # Editor directories and files
 !.vscode/extensions.json
