@@ -1,59 +1,57 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import type { DocumentSnapshot } from 'firebase/firestore';
-import { auraIcon, auraLabel, faceUrl, trinketUrl, type CcData } from '@/lib/cryptidClash';
-import { sortedLines } from '@/lib/deckRules';
+import { auraIcon, auraLabel, trinketUrl, type CcData } from '@/lib/cryptidClash';
+import { sortedLines, trinketsOf } from '@/lib/deckRules';
 import { useAuthUid } from '@/lib/auth';
+import { rememberCardOrigin } from '@/lib/cardFlight';
 import { fetchDecks } from '@/lib/deckService';
 import type { PublishedDeck } from '@/lib/deckRecord';
 import { useCcData } from './useCcData';
 import { DecksShell, LoadState } from './DecksShell';
-import { AuraRow } from './deckParts';
-import { formatDay, useDecodedDeck } from './deckUi';
+import { AuraRow, CardThumb, CreatedLine } from './deckParts';
+import { useDecodedDeck } from './deckUi';
 import { DeckActions, DeckDetailsDialog } from './DeckDetails';
 
-function DeckTile({ deck, data, mine, onOpen }: { deck: PublishedDeck; data: CcData | null; mine: boolean; onOpen: () => void }) {
+function DeckTile({ deck, data, uid, onOpen }: { deck: PublishedDeck; data: CcData | null; uid: string | null; onOpen: (tile: HTMLElement | null) => void }) {
   const read = useDecodedDeck(deck, data);
   const cards = read && 'deck' in read ? read.deck : null;
   const lines = useMemo(() => (cards && data ? sortedLines(cards, data.cards) : []), [cards, data]);
-  const trinkets = cards && data ? cards.trinkets.flatMap((id) => data.trinkets.filter((t) => t.id === id)) : [];
+  const trinkets = cards && data ? trinketsOf(cards, data.trinkets) : [];
   return (
     <div className="group relative h-full flex flex-col bg-panel-v border border-navy-600 hover:border-gold-400 focus-within:border-gold-400 transition-colors">
-      <button onClick={onOpen} aria-label={`See ${deck.name}`} className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none" />
+      <button onClick={(e) => onOpen(e.currentTarget.parentElement)} aria-label={`See ${deck.name}`} className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none" />
       <div className="relative flex-1 flex flex-col px-4 pt-3 pb-3.5 pointer-events-none">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <AuraRow auras={deck.auras} />
-          <span className="font-title font-normal text-white group-hover:text-gold-100 text-[17px] leading-tight uppercase tracking-[.04em] min-w-0 wrap-break-word transition-colors">{deck.name}</span>
-          <span className="ml-auto font-sans text-xs text-gray-400 text-right">
-            {deck.creator || 'Anonymous'}
-            <span className="text-gray-600"> / </span>
-            {formatDay(deck.createdAt)}
-          </span>
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <AuraRow auras={deck.auras} />
+              <span className="font-title font-normal text-white group-hover:text-gold-100 text-[17px] leading-tight uppercase tracking-[.04em] min-w-0 wrap-break-word transition-colors">{deck.name}</span>
+            </div>
+            <CreatedLine deck={deck} className="block mt-0.5" />
+          </div>
+          <div className="ml-auto pointer-events-auto">
+            <DeckActions deck={deck} cards={cards} data={data} uid={uid} />
+          </div>
         </div>
-        {lines.length > 0 && (
-          <span className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-x-1.5 gap-y-2">
+        {lines.length > 0 ? (
+          <span className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(3.5rem,1fr))] gap-x-2 gap-y-3 pr-1 pb-1">
             {lines.map(({ card, art, count }) => (
-              <span key={`${card.id}#${art}`} className="block" title={`${count} x ${card.name}`}>
-                <img src={faceUrl(card.id, art)} alt={card.name} loading="lazy" decoding="async" width={40} height={56} className="block w-full h-auto rounded-[3px] bg-navy-990" />
-                <span className={`mt-1 block text-center font-sans text-[11px] leading-none tabular-nums ${count > 1 ? 'text-gold-100 font-bold' : 'text-gray-400'}`}>{count}</span>
+              <span key={`${card.id}#${art}`} title={`${count} x ${card.name}`}>
+                <CardThumb card={card} art={art} count={count} />
               </span>
             ))}
-          </span>
-        )}
-        {trinkets.length > 0 && (
-          <span className="mt-3 flex flex-wrap gap-2">
             {trinkets.map((t) =>
               t.picture ? (
-                <img key={t.id} src={trinketUrl(t.id)} alt={t.name} title={t.name} loading="lazy" decoding="async" width={40} height={40} className="w-10 h-10 object-contain" />
+                <img key={t.id} src={trinketUrl(t.id)} alt={t.name} title={t.name} loading="lazy" decoding="async" width={40} height={40} className="self-center w-full h-auto object-contain" />
               ) : (
-                <span key={t.id} title={t.name} className="h-10 flex items-center font-sans text-xs text-gray-300">{t.name}</span>
+                <span key={t.id} title={t.name} className="self-center font-sans text-[11px] leading-tight text-gray-300">{t.name}</span>
               ),
             )}
           </span>
+        ) : (
+          <span className="mt-1 block font-sans text-xs text-gray-400">{deck.cardCount} cards</span>
         )}
-        <div className="mt-auto pt-3 pointer-events-auto self-start">
-          <DeckActions deck={deck} cards={cards} data={data} mine={mine} />
-        </div>
       </div>
     </div>
   );
@@ -62,7 +60,7 @@ function DeckTile({ deck, data, mine, onOpen }: { deck: PublishedDeck; data: CcD
 const NOT_A_DECK_TYPE = ['neutral', 'special'];
 
 export function DecksPage() {
-  const { data } = useCcData();
+  const { data, error: dataError, retry: retryData } = useCcData();
   const [aura, setAura] = useState('');
   const [attempt, setAttempt] = useState(0);
   const asked = `${aura}#${attempt}`;
@@ -74,6 +72,8 @@ export function DecksPage() {
   const [more, setMore] = useState(false);
   const navigate = useNavigate();
   const { id: openId } = useParams();
+  const location = useLocation();
+  const openedHere = (location.state as { fromList?: boolean } | null)?.fromList === true;
   const uid = useAuthUid();
 
   useEffect(() => {
@@ -142,7 +142,15 @@ export function DecksPage() {
           <ul className="list-none m-0 p-0 grid gap-4 grid-cols-1 xl:grid-cols-2">
             {decks.map((d) => (
               <li key={d.id}>
-                <DeckTile deck={d} data={data} mine={!!d.ownerUid && d.ownerUid === uid} onOpen={() => navigate(`/decks/${d.id}`)} />
+                <DeckTile
+                  deck={d}
+                  data={data}
+                  uid={uid}
+                  onOpen={(tile) => {
+                    rememberCardOrigin(d.id, tile);
+                    navigate(`/decks/${d.id}`, { state: { fromList: true } });
+                  }}
+                />
               </li>
             ))}
           </ul>
@@ -156,7 +164,18 @@ export function DecksPage() {
           )}
         </>
       )}
-      {openId && <DeckDetailsDialog id={openId} known={decks?.find((d) => d.id === openId)} data={data} uid={uid} onClose={() => navigate('/decks')} />}
+      {openId && (
+        <DeckDetailsDialog
+          id={openId}
+          known={decks?.find((d) => d.id === openId)}
+          listLoading={current === null}
+          data={data}
+          dataError={dataError}
+          retryData={retryData}
+          uid={uid}
+          onClose={() => (openedHere ? navigate(-1) : navigate('/decks', { replace: true }))}
+        />
+      )}
     </DecksShell>
   );
 }

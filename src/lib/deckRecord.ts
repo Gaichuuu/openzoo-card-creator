@@ -52,7 +52,11 @@ export function buildDeckRecord(
   };
 }
 
+export function ownsDeck(deck: { ownerUid?: string }, uid: string | null): boolean {
+  return !!deck.ownerUid && deck.ownerUid === uid;
+}
+
 export function publishPlan(editing: { id: string; name: string } | null, existing: PublishedDeck | null, uid: string | null): 'new' | 'update' | 'detached' {
   if (!editing) return 'new';
-  return existing && existing.ownerUid && uid && existing.ownerUid === uid ? 'update' : 'detached';
+  return existing && ownsDeck(existing, uid) ? 'update' : 'detached';
 }

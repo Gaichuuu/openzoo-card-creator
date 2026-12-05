@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import type { SavedCard, CardType, Element, CardTag } from '@/types/card';
 import {
@@ -16,7 +17,8 @@ import { GalleryCard, GalleryCardSkeleton } from './GalleryCard';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 import { CardBackBackdrop } from '@/components/CardBackBackdrop';
-import { CardDetailModal, MODAL_CONTAINER_CLASS, MODAL_CARD_CLASS, MODAL_DETAILS_CLASS } from './CardDetailModal';
+import { CardDetailModal } from './CardDetailModal';
+import { MODAL_CONTAINER_CLASS, MODAL_CARD_CLASS, MODAL_DETAILS_CLASS } from '@/components/modalStyles';
 import { CARD_TAGS } from '@/types/card';
 import { CARD_TYPES, ELEMENTS, TERRAS, TRAITS } from '@/data/constants';
 import { facetIcon } from '@/lib/facetIcon';
@@ -317,12 +319,7 @@ export function GalleryPage() {
   const [searchIds, setSearchIds] = useState<string[] | null>(null);
   const searchOffsetRef = useRef(0);
 
-  useEffect(() => {
-    if ((loadingCard && !selectedCard) || mobileFiltersOpen) {
-      document.body.style.overflow = 'hidden';
-      return () => { document.body.style.overflow = ''; };
-    }
-  }, [loadingCard, selectedCard, mobileFiltersOpen]);
+  useScrollLock((loadingCard && !selectedCard) || mobileFiltersOpen);
 
   useEffect(() => {
     fetchGalleryCounts({

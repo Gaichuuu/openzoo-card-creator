@@ -14,7 +14,6 @@ export function DecksShell({
 }) {
   const { pathname } = useLocation();
   const building = pathname.startsWith('/decks/build');
-  const listing = !building;
   return (
     <div className="min-h-screen flex flex-col bg-navy-950 text-body-text font-body">
       <SiteHeader sticky />
@@ -40,7 +39,7 @@ export function DecksShell({
           </label>
           {/* The section's two views */}
           <nav className="inline-flex" aria-label="Decks">
-            <Link to="/decks" aria-current={listing ? 'page' : undefined} className={`${TAB} ${listing ? 'chip-selected relative z-1' : 'chip-idle'}`}>
+            <Link to="/decks" aria-current={building ? undefined : 'page'} className={`${TAB} ${building ? 'chip-idle' : 'chip-selected relative z-1'}`}>
               All decks
             </Link>
             <Link to="/decks/build" aria-current={building ? 'page' : undefined} className={`${TAB} -ml-px ${building ? 'chip-selected relative z-1' : 'chip-idle'}`}>

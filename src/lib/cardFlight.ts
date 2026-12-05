@@ -22,6 +22,22 @@ export function flightEase(): string {
   return getComputedStyle(document.documentElement).getPropertyValue('--ease-snap').trim() || 'ease-out';
 }
 
+const CLOSE_FALLBACK_MS = 1000;
+
+export function afterCloseAnimations(anims: Animation[], done: () => void): void {
+  let called = false;
+  const finish = () => {
+    if (called) return;
+    called = true;
+    clearTimeout(fallback);
+    done();
+  };
+  const fallback = setTimeout(finish, CLOSE_FALLBACK_MS);
+  Promise.all(anims.map((a) => a.finished))
+    .catch(() => {})
+    .finally(finish);
+}
+
 export function clearCardOrigin(): void {
   origin = null;
 }

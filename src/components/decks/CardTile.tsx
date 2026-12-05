@@ -11,8 +11,8 @@ export function CostPips({ card }: { card: CcCard }) {
     <span className="inline-flex items-center gap-1.5 font-sans tabular-nums">
       {card.cost.map((c) => (
         <span key={c.aura} className="inline-flex items-center gap-0.5 text-gray-200">
-          <img src={auraIcon(c.aura)} alt={auraLabel(c.aura)} width={14} height={14} className="w-3.5 h-3.5 object-contain" />
           {c.value}
+          <img src={auraIcon(c.aura)} alt={auraLabel(c.aura)} width={14} height={14} className="w-3.5 h-3.5 object-contain" />
         </span>
       ))}
     </span>

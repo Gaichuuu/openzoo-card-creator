@@ -77,6 +77,13 @@
 @keyframes ozSheetIn {
   from { transform: translateY(100%); }
 }
+@keyframes ozFlash {
+  from { background-color: rgb(220 190 100 / .24); }
+  to { background-color: rgb(220 190 100 / 0); }
+}
+@utility oz-flash {
+  animation: ozFlash .9s ease-out both;
+}
 @utility oz-fade-in {
   animation: ozFadeIn .24s ease-out both;
 }

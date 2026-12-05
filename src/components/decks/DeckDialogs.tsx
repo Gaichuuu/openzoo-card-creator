@@ -1,24 +1,25 @@
 import { useState, type ReactNode } from 'react';
 import { faceUrl, trinketUrl, type CcCard, type CcData } from '@/lib/cryptidClash';
 import { cleanDeckName, deckCodeReason, readDeckCode, DECK_NAME_MAX, type Deck } from '@/lib/deckCode';
-import { CardBackBackdrop } from '@/components/CardBackBackdrop';
+import { FORM_INPUT_CLASS, FORM_LABEL_CLASS } from '@/components/modalStyles';
+import { PublishDialogFrame } from '@/components/PublishDialogFrame';
 import { CREATOR_MAX } from '@/lib/deckRecord';
 import { countOf, whyNot, whyNotTrinket } from '@/lib/deckRules';
 import { CardRules, CardStepper } from './CardTile';
-import { useEscape } from './deckUi';
+import { useEscape } from '@/lib/useEscape';
 
 function Modal({ label, onClose, backdrop, className, children }: { label: string; onClose: () => void; backdrop: string; className: string; children: ReactNode }) {
   useEscape(onClose);
   return (
-    <div className={`fixed inset-0 z-30 flex items-center justify-center p-4 ${backdrop}`} onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()} className={className}>
+    <div className={`oz-fade-in fixed inset-0 z-30 flex items-center justify-center p-4 ${backdrop}`} onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()} className={`oz-panel-in ${className}`}>
         {children}
       </div>
     </div>
   );
 }
 
-export function Dialog({ title, titleExtra, onClose, children, wide = false }: { title: string; titleExtra?: ReactNode; onClose: () => void; children: ReactNode; wide?: boolean }) {
+export function Dialog({ title, onClose, children, wide = false }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
   return (
     <Modal
       label={title}
@@ -26,8 +27,7 @@ export function Dialog({ title, titleExtra, onClose, children, wide = false }: {
       backdrop="bg-navy-990/85"
       className={`bg-panel-v border border-gold-600 w-full ${wide ? 'max-w-2xl' : 'max-w-md'} max-h-[88vh] overflow-y-auto p-5 font-body`}
     >
-      <div className="flex items-center gap-2.5 mb-3">
-        {titleExtra}
+      <div className="flex items-center mb-3">
         <h2 className="font-title font-normal text-lg text-gold-400 m-0 flex-1 uppercase tracking-[.06em]">{title}</h2>
         <button onClick={onClose} className="text-gray-400 hover:text-white cursor-pointer text-2xl leading-none w-9 h-9" aria-label="Close">
           &times;
@@ -143,10 +143,6 @@ export function TrinketDialog({ data, deck, onPick, onClose }: { data: CcData; d
   );
 }
 
-const PUBLISH_DIALOG = 'oz-panel-in relative bg-navy-900 bg-panel-v max-w-140 w-full mx-4 border border-gold-600 shadow-[0_28px_70px_rgba(0,0,0,.65)] font-body';
-const PUBLISH_LABEL = 'font-title text-[11px] text-gold-400 uppercase tracking-[.16em]';
-const PUBLISH_INPUT = 'w-full bg-navy-950 text-white text-[15px] px-3 py-2.5';
-
 export function PublishDialog({
   name, creator, updating, busy, error, onName, onCreator, onPublish, onClose,
 }: {
@@ -160,40 +156,27 @@ export function PublishDialog({
   onPublish: () => void;
   onClose: () => void;
 }) {
-  const close = () => {
-    if (!busy) onClose();
-  };
-  useEscape(close);
   const named = cleanDeckName(name) !== '';
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className="oz-fade-in absolute inset-0 pointer-events-none">
-        <CardBackBackdrop opacity={0.09} />
-      </div>
-      <div role="dialog" aria-modal="true" aria-label={updating ? 'Update deck' : 'Publish deck'} className={PUBLISH_DIALOG}>
-        <button onClick={close} className="absolute top-2 right-2.5 w-7.5 h-7.5 flex items-center justify-center text-gold-400 hover:text-gold-100 transition-colors text-[22px] leading-none" aria-label="Close">
-          &times;
+    <PublishDialogFrame
+      title={updating ? 'Update Deck' : 'Publish Deck'}
+      busy={busy}
+      onClose={onClose}
+      footer={
+        <button onClick={onPublish} disabled={busy || !named} title={named ? undefined : 'Name your deck'} className="btn-primary px-7.5 py-3 text-[13px]">
+          {busy ? (updating ? 'Updating...' : 'Publishing...') : updating ? 'Update' : 'Publish'}
         </button>
-        <div className="pt-5 px-6.5 pb-4 border-b border-navy-600">
-          <h2 className="text-gold-gradient font-title font-normal text-2xl m-0 mr-8.5">{updating ? 'Update Deck' : 'Publish Deck'}</h2>
-        </div>
-        <div className="pt-5.5 px-6.5 pb-6 flex flex-col gap-5.5">
-          <label className="flex flex-col gap-1.5">
-            <span className={PUBLISH_LABEL}>Deck name</span>
-            <input autoFocus value={name} maxLength={DECK_NAME_MAX} onChange={(e) => onName(e.target.value)} placeholder="Name your deck" className={PUBLISH_INPUT} />
-          </label>
-          <label className="flex flex-col gap-1.5">
-            <span className={PUBLISH_LABEL}>Created by (optional)</span>
-            <input value={creator} maxLength={CREATOR_MAX} onChange={(e) => onCreator(e.target.value)} placeholder="Nickname" className={PUBLISH_INPUT} />
-          </label>
-          {error && <div className="text-crimson-300 text-sm">{error}</div>}
-        </div>
-        <div className="flex items-center justify-end px-6.5 py-4 border-t border-navy-600 bg-navy-950">
-          <button onClick={onPublish} disabled={busy || !named} title={named ? undefined : 'Name your deck'} className="btn-primary px-7.5 py-3 text-[13px]">
-            {busy ? (updating ? 'Updating...' : 'Publishing...') : updating ? 'Update' : 'Publish'}
-          </button>
-        </div>
-      </div>
-    </div>
+      }
+    >
+      <label className="flex flex-col gap-1.5">
+        <span className={FORM_LABEL_CLASS}>Deck name</span>
+        <input autoFocus value={name} readOnly={busy} maxLength={DECK_NAME_MAX} onChange={(e) => onName(e.target.value)} placeholder="Name your deck" className={FORM_INPUT_CLASS} />
+      </label>
+      <label className="flex flex-col gap-1.5">
+        <span className={FORM_LABEL_CLASS}>Created by (optional)</span>
+        <input value={creator} readOnly={busy} maxLength={CREATOR_MAX} onChange={(e) => onCreator(e.target.value)} placeholder="Nickname" className={FORM_INPUT_CLASS} />
+      </label>
+      {error && <div className="text-crimson-300 text-sm">{error}</div>}
+    </PublishDialogFrame>
   );
 }

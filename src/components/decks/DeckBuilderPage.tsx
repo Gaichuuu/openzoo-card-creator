@@ -6,7 +6,7 @@ import { cleanDeckName, deckCodeReason, readDeckCode, writeDeckCode, type Deck }
 import { fetchDeck, publishDeck, NoOwnerError } from '@/lib/deckService';
 import { publishPlan } from '@/lib/deckRecord';
 import { getCurrentUid } from '@/lib/auth';
-import { addCard, addTrinket, aurasOf, fitToRules, isBlank, problem, removeCard, removeTrinket, total } from '@/lib/deckRules';
+import { addCard, addTrinket, aurasOf, cardsProblem, fitToRules, isBlank, problem, removeCard, removeTrinket, total } from '@/lib/deckRules';
 import { useDeckStore } from './useDeckStore';
 import { copyText, useCcData } from './useCcData';
 import { DecksShell, LoadState } from './DecksShell';
@@ -51,7 +51,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
   const trinketIds = useMemo(() => data.trinkets.map((t) => t.id), [data.trinkets]);
   const count = total(deck);
   const why = useMemo(() => problem(deck, data.cards), [deck, data.cards]);
-  const whyNotPublish = useMemo(() => problem({ ...deck, name: deck.name.trim() || 'Unnamed' }, data.cards), [deck, data.cards]);
+  const whyNotPublish = useMemo(() => cardsProblem(deck, data.cards), [deck, data.cards]);
   const code = useMemo(() => (why === null ? writeDeckCode({ ...deck, name: cleanDeckName(deck.name) }, data.table) : ''), [why, deck, data.table]);
   const noCode = why !== null ? `No code yet: ${why.charAt(0).toLowerCase()}${why.slice(1)}` : undefined;
 
@@ -91,8 +91,22 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
     else take(read.deck);
   };
 
-  const onAdd = useCallback((card: CcCard, art: number) => setDeck(addCard(useDeckStore.getState().deck, card, art)), [setDeck]);
-  const onRemove = useCallback((card: CcCard, art: number) => setDeck(removeCard(useDeckStore.getState().deck, card.id, art)), [setDeck]);
+  const [touched, setTouched] = useState<{ key: string; n: number } | null>(null);
+  const touch = useCallback((card: CcCard, art: number) => setTouched((t) => ({ key: `${card.id}#${art}`, n: (t?.n ?? 0) + 1 })), []);
+  const onAdd = useCallback(
+    (card: CcCard, art: number) => {
+      setDeck(addCard(useDeckStore.getState().deck, card, art));
+      touch(card, art);
+    },
+    [setDeck, touch],
+  );
+  const onRemove = useCallback(
+    (card: CcCard, art: number) => {
+      setDeck(removeCard(useDeckStore.getState().deck, card.id, art));
+      touch(card, art);
+    },
+    [setDeck, touch],
+  );
   const onZoom = useCallback((card: CcCard, art: number) => setZoom({ card, art }), []);
 
   const publish = async () => {
@@ -170,6 +184,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
       <DeckList
         data={data}
         deck={deck}
+        touched={touched}
         onName={(name) => setDeck({ ...deck, name })}
         onAdd={onAdd}
         onRemove={onRemove}
@@ -261,10 +276,10 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
         ))}
       </div>
 
-      <div className={view === 'cards' ? '' : 'hidden lg:block'}>
+      <div className={view === 'cards' ? 'oz-fade-in lg:animate-none' : 'hidden lg:block'}>
         <CardPool data={data} deck={deck} onAdd={onAdd} onRemove={onRemove} onZoom={onZoom} />
       </div>
-      {wide ? side && createPortal(deckPanel, side) : <div className={`bg-navy-900 bg-panel-v border border-navy-600 ${view === 'deck' ? '' : 'hidden'}`}>{deckPanel}</div>}
+      {wide ? side && createPortal(deckPanel, side) : <div className={`bg-navy-900 bg-panel-v border border-navy-600 ${view === 'deck' ? 'oz-fade-in' : 'hidden'}`}>{deckPanel}</div>}
 
       {zoom && <ZoomDialog card={zoom.card} art={zoom.art} onClose={() => setZoom(null)} edit={{ deck, onAdd, onRemove }} />}
       {dialog === 'import' && <ImportDialog data={data} replacing={count} onImport={take} onClose={() => setDialog(null)} />}

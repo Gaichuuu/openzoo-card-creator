@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { buildDeckRecord, cleanCreator, publishPlan, AURAS_MAX, CREATOR_MAX, type PublishedDeck } from '@/lib/deckRecord';
+import { buildDeckRecord, cleanCreator, ownsDeck, publishPlan, AURAS_MAX, CREATOR_MAX, type PublishedDeck } from '@/lib/deckRecord';
 import { cleanDeckName, DECK_NAME_MAX } from '@/lib/deckCode';
 import { MAX_CARDS } from '@/lib/deckRules';
 
@@ -86,6 +86,7 @@ describe('a published deck\'s record', () => {
     const ownerless = { ...existing };
     delete ownerless.ownerUid;
     expect(publishPlan({ id: 'deck-1', name: 'Old Name' }, ownerless, null)).toBe('detached');
+    expect([ownsDeck(existing, 'uid-sam'), ownsDeck(existing, 'uid-kim'), ownsDeck(ownerless, null)]).toEqual([true, false, false]);
   });
 });
 

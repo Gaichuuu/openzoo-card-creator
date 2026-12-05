@@ -1,7 +1,6 @@
 import type { CodeTable } from '@/lib/deckCode';
 import { facetIcon } from '@/lib/facetIcon';
-// Only `base` is bundled
-import { base as IMAGES } from '../../public/cryptid-clash/images.json';
+import { base as IMAGES } from '@/data/cryptidClashImages.json';
 
 export interface CcCost {
   aura: string;
