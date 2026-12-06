@@ -1,4 +1,4 @@
-import type { CcCard } from '@/lib/cryptidClash';
+import type { CcCard, CcTrinket } from '@/lib/cryptidClash';
 import type { Deck } from '@/lib/deckCode';
 
 export const MIN_CARDS = 40;
@@ -68,6 +68,10 @@ export function removeTrinket(deck: Deck, id: string): Deck {
 
 export function problem(deck: Deck, cards?: CcCard[]): string | null {
   if (!deck.name.trim()) return 'Name the deck';
+  return cardsProblem(deck, cards);
+}
+
+export function cardsProblem(deck: Deck, cards?: CcCard[]): string | null {
   if (cards) {
     for (const card of cards) {
       if (card.limit > 0 && countOf(deck, card.id) > card.limit) return `${card.name}: limit ${card.limit} per deck`;
@@ -100,23 +104,29 @@ export function sortedLines(deck: Deck, cards: CcCard[]): { card: CcCard; art: n
     );
 }
 
-const KIND_NAMES: Record<CcCard['type'], [string, string]> = {
+export const KIND_NAMES: Record<CcCard['type'], [string, string]> = {
   beastie: ['Beastie', 'Beasties'],
   spell: ['Spell', 'Spells'],
   artifact: ['Artifact', 'Artifacts'],
   terra: ['Terra', 'Terra'],
   aura: ['Aura', 'Aura'],
 };
+export function groupedLines(deck: Deck, cards: CcCard[]): { type: CcCard['type']; label: string; n: number; lines: ReturnType<typeof sortedLines> }[] {
+  const lines = sortedLines(deck, cards);
+  return (Object.keys(KIND_NAMES) as CcCard['type'][]).flatMap((type) => {
+    const of = lines.filter((l) => l.card.type === type);
+    const n = of.reduce((sum, l) => sum + l.count, 0);
+    return of.length > 0 ? [{ type, label: KIND_NAMES[type][1], n, lines: of }] : [];
+  });
+}
+
 export function kindCounts(deck: Deck, cards: CcCard[]): { label: string; n: number }[] {
-  const byId = new Map(cards.map((c) => [c.id, c]));
-  const counts = new Map<CcCard['type'], number>();
-  for (const l of deck.lines) {
-    const card = byId.get(l.card);
-    if (card) counts.set(card.type, (counts.get(card.type) ?? 0) + l.count);
-  }
-  return (Object.keys(KIND_NAMES) as CcCard['type'][])
-    .filter((t) => counts.has(t))
-    .map((t) => ({ label: KIND_NAMES[t][counts.get(t) === 1 ? 0 : 1], n: counts.get(t)! }));
+  return groupedLines(deck, cards).map(({ type, n }) => ({ label: KIND_NAMES[type][n === 1 ? 0 : 1], n }));
+}
+
+export function trinketsOf(deck: Deck, trinkets: CcTrinket[]): CcTrinket[] {
+  const byId = new Map(trinkets.map((t) => [t.id, t]));
+  return deck.trinkets.flatMap((id) => byId.get(id) ?? []);
 }
 
 export function aurasOf(deck: Deck, cards: CcCard[]): string[] {

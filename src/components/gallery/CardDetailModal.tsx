@@ -12,12 +12,11 @@ import { sanitizeCustomStyle, sanitizePopOutUrl } from '@/lib/customStyle';
 import { sanitizeHolo } from '@/lib/holo/holoSettings';
 import { gridThumbOf } from '@/lib/gridThumb';
 import { preloadItalicFonts } from '@/lib/preloadItalics';
-import { flightEase, clearCardOrigin, flightTransform, isOnScreen, peekCardOrigin, setTileLifted } from '@/lib/cardFlight';
+import { useEscape } from '@/lib/useEscape';
+import { useScrollLock } from '@/lib/useScrollLock';
+import { afterCloseAnimations, flightEase, clearCardOrigin, flightTransform, isOnScreen, peekCardOrigin, setTileLifted } from '@/lib/cardFlight';
 import { TiltCard } from './TiltCard';
-
-export const MODAL_CONTAINER_CLASS = 'relative flex flex-col md:flex-row gap-4 md:gap-7 items-center mx-4 pointer-events-none max-h-[90vh] overflow-y-auto md:overflow-visible';
-export const MODAL_CARD_CLASS = 'h-[60vh] md:h-[80vh]';
-export const MODAL_DETAILS_CLASS = 'bg-navy-900 bg-panel-v w-full md:w-82.5 pointer-events-auto border border-gold-600 shadow-[0_26px_60px_rgba(0,0,0,.6)] flex flex-col';
+import { MODAL_CARD_CLASS, MODAL_CLOSE_CLASS, MODAL_CONTAINER_CLASS, MODAL_DETAILS_CLASS, MODAL_TITLE_STYLE } from '@/components/modalStyles';
 
 interface CardDetailModalProps {
   card: SavedCard;
@@ -29,8 +28,6 @@ function savedCardToSnapshot(card: SavedCard): CardSnapshot {
   const { id, thumbnailUrl, gridThumbUrl, creatorName, tags, remixedFrom, remixedFromName, createdAt, updatedAt, ...snapshot } = card;
   return snapshot;
 }
-
-const CLOSE_FALLBACK_MS = 1000;
 
 export function CardDetailModal({ card, onClose, onDeleted }: CardDetailModalProps) {
   preloadItalicFonts();
@@ -113,28 +110,13 @@ export function CardDetailModal({ card, onClose, onDeleted }: CardDetailModalPro
     }
     if (backdropRef.current) anims.push(backdropRef.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', ...hold }));
     if (panelRef.current) anims.push(panelRef.current.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, easing: 'ease-in', ...hold }));
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      clearTimeout(fallback);
+    afterCloseAnimations(anims, () => {
       if (mountedRef.current) onClose();
-    };
-    const fallback = setTimeout(finish, CLOSE_FALLBACK_MS);
-    Promise.all(anims.map((a) => a.finished)).catch(() => {}).finally(finish);
+    });
   }, [tile, onClose]);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') requestClose();
-    }
-    document.addEventListener('keydown', handleKey);
-    return () => {
-      document.body.style.overflow = '';
-      document.removeEventListener('keydown', handleKey);
-    };
-  }, [requestClose]);
+  useScrollLock();
+  useEscape(requestClose);
 
   function handleRemix() {
     navigate(`/create?remix=${card.id}`);
@@ -232,7 +214,7 @@ export function CardDetailModal({ card, onClose, onDeleted }: CardDetailModalPro
           <div className="relative px-5 pt-4.5 pb-4 border-b border-navy-600">
             <button
               onClick={requestClose}
-              className="absolute top-2.5 right-3 text-gold-400 hover:text-gold-100 transition-colors text-[22px] leading-none"
+              className={`absolute top-2.5 right-3 ${MODAL_CLOSE_CLASS}`}
               aria-label="Close"
             >
               &times;
@@ -242,12 +224,7 @@ export function CardDetailModal({ card, onClose, onDeleted }: CardDetailModalPro
             </span>
             <h2
               className="font-title font-normal text-[23px] leading-[1.1] m-0 mr-5"
-              style={{
-                backgroundImage: 'linear-gradient(180deg, #ffffff 20%, #d8d3c2 100%)',
-                WebkitBackgroundClip: 'text',
-                backgroundClip: 'text',
-                color: 'transparent',
-              }}
+              style={MODAL_TITLE_STYLE}
             >
               {displayCardName(card.cardName)}
             </h2>

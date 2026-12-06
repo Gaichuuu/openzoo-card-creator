@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import data from '../../public/cryptid-clash/cards.json';
 import table from '../../public/cryptid-clash/deck_code_table.json';
-import images from '../../public/cryptid-clash/images.json';
+import images from '@/data/cryptidClashImages.json';
 
 const pictures = new Set(images.files);
 const cardNumbers = table.cards as Record<string, number>;

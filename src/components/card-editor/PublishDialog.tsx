@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useCardStore } from '@/lib/store';
 import { publishCard } from '@/lib/galleryService';
@@ -9,13 +9,14 @@ import {
 } from '@/lib/clientDiagnostics';
 import { CARD_TAGS } from '@/types/card';
 import { CardBackBackdrop } from '@/components/CardBackBackdrop';
+import { FORM_INPUT_CLASS, FORM_LABEL_CLASS, MODAL_CLOSE_CLASS, PUBLISH_DIALOG_CLASS } from '@/components/modalStyles';
+import { PublishDialogFrame } from '@/components/PublishDialogFrame';
+import { useEscape } from '@/lib/useEscape';
 import type { CardTag, SavedCard } from '@/types/card';
 import { readLocalStorage, writeLocalStorage } from '@/lib/safeStorage';
 import { withExportState } from '@/lib/useCardExport';
 import { buildHolo3dImages } from '@/lib/holo/holo3d';
 import { isHoloActive } from '@/lib/holo/holoSettings';
-
-const DIALOG_CLASS = 'oz-panel-in relative bg-navy-900 bg-panel-v max-w-140 w-full mx-4 border border-gold-600 shadow-[0_28px_70px_rgba(0,0,0,.65)] font-body';
 
 interface PublishDialogProps {
   cardRef: React.RefObject<HTMLDivElement | null>;
@@ -155,15 +156,9 @@ export function PublishDialog({ cardRef, onClose, remixedFrom, remixedFromName, 
     onClose();
   }
 
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== 'Escape' || publishingRef.current) return;
-      if (success) closeAfterSuccess();
-      else onClose();
-    }
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [success, onClose]);
+  useEscape(() => {
+    if (success) closeAfterSuccess();
+  });
 
   if (success) {
     return (
@@ -172,11 +167,11 @@ export function PublishDialog({ cardRef, onClose, remixedFrom, remixedFromName, 
         onClick={(e) => { if (e.target === e.currentTarget) closeAfterSuccess(); }}
       >
         <CardBackBackdrop opacity={0.09} />
-        <div className={DIALOG_CLASS}>
+        <div className={PUBLISH_DIALOG_CLASS}>
           <div className="flex items-center justify-end pt-3 px-3.5">
             <button
               onClick={closeAfterSuccess}
-              className="w-7.5 h-7.5 flex items-center justify-center text-gold-400 hover:text-gold-100 transition-colors text-[22px] leading-none"
+              className={`w-7.5 h-7.5 flex items-center justify-center ${MODAL_CLOSE_CLASS}`}
               aria-label="Close"
             >
               &times;
@@ -208,86 +203,65 @@ export function PublishDialog({ cardRef, onClose, remixedFrom, remixedFromName, 
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center"
-      onClick={(e) => { if (e.target === e.currentTarget && !publishing) onClose(); }}
-    >
-      <div className="oz-fade-in absolute inset-0 pointer-events-none"><CardBackBackdrop opacity={0.09} /></div>
-      <div className={DIALOG_CLASS}>
-        <button
-          onClick={() => { if (!publishing) onClose(); }}
-          className="absolute top-2 right-2.5 w-7.5 h-7.5 flex items-center justify-center text-gold-400 hover:text-gold-100 transition-colors text-[22px] leading-none"
-          aria-label="Close"
-        >
-          &times;
+    <PublishDialogFrame
+      title={isUpdate ? 'Update your Card' : 'Add to the Gallery'}
+      busy={publishing}
+      onClose={onClose}
+      footer={
+        <button onClick={handlePublish} disabled={publishing} className="btn-primary px-7.5 py-3 text-[13px]">
+          {publishing ? (
+            <>
+              <svg className="inline-block w-4 h-4 mr-1.5 -mt-0.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+              {isUpdate ? 'Updating...' : 'Publishing...'}
+            </>
+          ) : isUpdate ? 'Update' : 'Publish'}
         </button>
+      }
+    >
+      <div className="flex flex-col gap-1.5">
+        <label className={FORM_LABEL_CLASS}>
+          Created by (optional)
+        </label>
+        <input
+          type="text"
+          value={creatorName}
+          onChange={(e) => setCreatorName(e.target.value)}
+          placeholder="Nickname"
+          maxLength={40}
+          className={FORM_INPUT_CLASS}
+        />
+      </div>
 
-        <div className="pt-5 px-6.5 pb-4 border-b border-navy-600">
-          <h2 className="text-gold-gradient font-title font-normal text-2xl m-0 mr-8.5">{isUpdate ? 'Update your Card' : 'Add to the Gallery'}</h2>
-        </div>
-
-        <div className="pt-5.5 px-6.5 pb-6 flex flex-col gap-5.5">
-          <div className="flex flex-col gap-1.5">
-            <label className="font-title text-[11px] text-gold-400 uppercase tracking-[.16em]">
-              Created by (optional)
-            </label>
-            <input
-              type="text"
-              value={creatorName}
-              onChange={(e) => setCreatorName(e.target.value)}
-              placeholder="Nickname"
-              maxLength={40}
-              className="w-full bg-navy-950 text-white text-[15px] px-3 py-2.5"
-            />
-          </div>
-
-          <div className="flex flex-col gap-2">
-            <label className="font-title text-[11px] text-gold-400 uppercase tracking-[.16em]">
-              Tags (optional)
-            </label>
-            <div className="flex flex-wrap gap-1.75">
-              {CARD_TAGS.map((tag) => {
-                const active = selectedTags.includes(tag);
-                return (
-                  <button
-                    key={tag}
-                    type="button"
-                    onClick={() => setSelectedTags((prev) =>
-                      active ? prev.filter((t) => t !== tag) : [...prev, tag]
-                    )}
-                    className={`text-[13px] px-3 py-1.25 cursor-pointer ${
-                      active
-                        ? 'chip-selected'
-                        : 'border border-navy-600 text-gray-400 hover:border-gold-500 hover:text-white transition-colors'
-                    }`}
-                  >
-                    {tag}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {error && (
-            <div className="text-red-400 text-sm">{error}</div>
-          )}
-        </div>
-
-        <div className="flex items-center justify-end px-6.5 py-4 border-t border-navy-600 bg-navy-950">
-          <button
-            onClick={handlePublish}
-            disabled={publishing}
-            className="btn-primary px-7.5 py-3 text-[13px]"
-          >
-            {publishing ? (
-              <>
-                <svg className="inline-block w-4 h-4 mr-1.5 -mt-0.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/><path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
-                {isUpdate ? 'Updating...' : 'Publishing...'}
-              </>
-            ) : isUpdate ? 'Update' : 'Publish'}
-          </button>
+      <div className="flex flex-col gap-2">
+        <label className={FORM_LABEL_CLASS}>
+          Tags (optional)
+        </label>
+        <div className="flex flex-wrap gap-1.75">
+          {CARD_TAGS.map((tag) => {
+            const active = selectedTags.includes(tag);
+            return (
+              <button
+                key={tag}
+                type="button"
+                onClick={() => setSelectedTags((prev) =>
+                  active ? prev.filter((t) => t !== tag) : [...prev, tag]
+                )}
+                className={`text-[13px] px-3 py-1.25 cursor-pointer ${
+                  active
+                    ? 'chip-selected'
+                    : 'border border-navy-600 text-gray-400 hover:border-gold-500 hover:text-white transition-colors'
+                }`}
+              >
+                {tag}
+              </button>
+            );
+          })}
         </div>
       </div>
-    </div>
+
+      {error && (
+        <div className="text-red-400 text-sm">{error}</div>
+      )}
+    </PublishDialogFrame>
   );
 }

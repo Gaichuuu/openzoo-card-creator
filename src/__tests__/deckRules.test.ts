@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import cardsFile from '../../public/cryptid-clash/cards.json';
 import { typeLine, type CcCard } from '@/lib/cryptidClash';
-import { addCard, addTrinket, aurasOf, copiesText, fitToRules, kindCounts, sortedLines, countOf, limitOf, problem, removeCard, total, whyNot, whyNotTrinket, MAX_CARDS, MAX_TRINKETS, MIN_CARDS } from '@/lib/deckRules';
+import { addCard, cardsProblem, addTrinket, aurasOf, copiesText, fitToRules, groupedLines, kindCounts, trinketsOf, sortedLines, countOf, limitOf, problem, removeCard, total, whyNot, whyNotTrinket, MAX_CARDS, MAX_TRINKETS, MIN_CARDS } from '@/lib/deckRules';
 import type { Deck } from '@/lib/deckCode';
 
 const data = cardsFile as unknown as { cards: CcCard[] };
@@ -50,6 +50,7 @@ describe('deck rules', () => {
     deck = addCard(deck, aura, 0);
     expect(problem(deck)).toBeNull();
     expect(problem({ ...deck, name: '  ' })).toBe('Name the deck');
+    expect(cardsProblem({ ...deck, name: '  ' })).toBeNull();
     expect(problem(empty())).toBe('Add 40 more cards (40 minimum)');
   });
 
@@ -145,6 +146,20 @@ describe('deck rules', () => {
     expect(kindCounts(deck, data.cards)).toEqual([{ label: 'Beasties', n: 7 }, { label: 'Spells', n: 5 }, { label: 'Terra', n: 1 }, { label: 'Aura', n: 12 }]);
     expect(kindCounts(empty(), data.cards)).toEqual([]);
     expect(kindCounts({ name: 'One', lines: [{ card: 'headless-coal-miner', art: 0, count: 1 }], trinkets: [] }, data.cards)).toEqual([{ label: 'Beastie', n: 1 }]);
+  });
+
+  it('R.13b the deck details group the lines by type, in the game\'s order, each in the list\'s own order', () => {
+    const deck: Deck = { name: 'T', lines: [{ card: 'flame-aura', art: 0, count: 12 }, { card: 'fireball', art: 0, count: 5 }, { card: 'explosive-rabbit', art: 0, count: 5 }, { card: 'headless-coal-miner', art: 0, count: 2 }, { card: 'desert', art: 0, count: 1 }], trinkets: [] };
+    const groups = groupedLines(deck, data.cards);
+    expect(groupedLines({ name: 'One', lines: [{ card: 'headless-coal-miner', art: 0, count: 1 }], trinkets: [] }, data.cards)[0].label).toBe('Beasties');
+    expect(groups.map((g) => [g.label, g.n])).toEqual([['Beasties', 7], ['Spells', 5], ['Terra', 1], ['Aura', 12]]);
+    expect(groups.flatMap((g) => g.lines.map((l) => l.card.type))).toEqual(['beastie', 'beastie', 'spell', 'terra', 'aura']);
+    expect(groupedLines(empty(), data.cards)).toEqual([]);
+  });
+
+  it('R.13c a deck\'s Trinkets in its order, without ones the game no longer has', () => {
+    const all = [{ id: 'a', number: 1, name: 'A', text: '', picture: true }, { id: 'b', number: 2, name: 'B', text: '', picture: false }];
+    expect(trinketsOf({ name: 'T', lines: [], trinkets: ['b', 'gone', 'a'] }, all).map((t) => t.id)).toEqual(['b', 'a']);
   });
 
   it('R.14 a tile\'s count: this art\'s copies out of the limit; when other arts of the card hold copies, the card\'s total out of the limit beside it', () => {
