@@ -104,7 +104,7 @@ export function sortedLines(deck: Deck, cards: CcCard[]): { card: CcCard; art: n
     );
 }
 
-const KIND_NAMES: Record<CcCard['type'], [string, string]> = {
+export const KIND_NAMES: Record<CcCard['type'], [string, string]> = {
   beastie: ['Beastie', 'Beasties'],
   spell: ['Spell', 'Spells'],
   artifact: ['Artifact', 'Artifacts'],

@@ -3,7 +3,7 @@ import { useEscape } from '@/lib/useEscape';
 import { useScrollLock } from '@/lib/useScrollLock';
 import { afterCloseAnimations, clearCardOrigin, flightEase, flightTransform, isOnScreen, peekCardOrigin } from '@/lib/cardFlight';
 import type { CcCard, CcData } from '@/lib/cryptidClash';
-import { trinketUrl } from '@/lib/cryptidClash';
+import { faceUrl, trinketUrl } from '@/lib/cryptidClash';
 import { deckCodeReason, type Deck } from '@/lib/deckCode';
 import { fetchDeck } from '@/lib/deckService';
 import { ownsDeck, type PublishedDeck } from '@/lib/deckRecord';
@@ -13,7 +13,8 @@ import { MODAL_CLOSE_CLASS, MODAL_PANEL_CLASS, MODAL_TITLE_STYLE } from '@/compo
 import { copyText } from './useCcData';
 import { CostPips } from './CardTile';
 import { ZoomDialog } from './DeckDialogs';
-import { AuraRow, CardThumb, CreatedLine } from './deckParts';
+import { AuraRow, CreatedLine, DECK_HEADING, PanelTabs } from './deckParts';
+import { DeckStats } from './DeckStats';
 import { ACTION, useDecodedDeck, useFlash, useOpenInBuilder } from './deckUi';
 
 function CopyCodeButton({ code, className }: { code: string; className: string }) {
@@ -70,8 +71,10 @@ export function DeckActions({
   );
 }
 
-const HEADING = 'm-0 mb-1.5 flex items-baseline gap-2 font-title font-normal text-xs uppercase tracking-[.14em]';
-const GROUP_HEADING = `${HEADING} text-gold-400`;
+const GROUP_HEADING = `${DECK_HEADING} mb-1.5 flex items-baseline gap-2`;
+
+const ROWS = 'list-none m-0 p-0 [&>li:nth-child(odd)>button]:bg-white/[.035] [&>li:nth-child(odd):not(:has(button))]:bg-white/[.035]';
+const ROW = 'flex items-center gap-2.5 -mx-2 px-2 py-1';
 
 function DeckCardTable({ deck, data, onZoom }: { deck: Deck; data: CcData; onZoom: (card: CcCard, art: number) => void }) {
   const groups = useMemo(() => groupedLines(deck, data.cards), [deck, data.cards]);
@@ -82,16 +85,25 @@ function DeckCardTable({ deck, data, onZoom }: { deck: Deck; data: CcData; onZoo
       label: g.label,
       n: g.n,
       body: (
-        <ul className="list-none m-0 p-0">
+        <ul className={ROWS}>
           {g.lines.map(({ card, art, count }) => (
             <li key={`${card.id}#${art}`}>
               <button
                 onClick={() => onZoom(card, art)}
-                className="w-full flex items-center gap-3 -mx-2 px-2 py-0.5 text-left cursor-pointer hover:bg-navy-700/60 focus-visible:bg-navy-700/60 transition-colors"
+                className={`${ROW} w-[calc(100%+1rem)] text-left cursor-pointer hover:bg-navy-700/70! focus-visible:bg-navy-700/70! transition-colors`}
                 aria-label={`Look at ${card.name}, ${count} in the deck`}
               >
-                <CardThumb card={card} art={art} count={count} className="w-8 shrink-0" />
-                <span className="min-w-0 flex-1 text-[15px] leading-snug text-body-text">
+                <span className="w-4 shrink-0 text-right text-[13px] font-bold tabular-nums text-gold-300">{count}</span>
+                <img
+                  src={faceUrl(card.id, art)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={40}
+                  height={24}
+                  className="w-10 h-6 shrink-0 object-cover object-[50%_32%] rounded-xs bg-navy-990"
+                />
+                <span className="min-w-0 flex-1 truncate text-sm text-body-text">
                   {card.name}
                   {art > 0 && <span className="text-gold-500 text-xs"> (alt {art})</span>}
                 </span>
@@ -112,11 +124,12 @@ function DeckCardTable({ deck, data, onZoom }: { deck: Deck; data: CcData; onZoo
         trinkets.length === 0 ? (
           <p className="m-0 text-gray-400 text-sm">None</p>
         ) : (
-          <ul className="list-none m-0 p-0">
+          <ul className={ROWS}>
             {trinkets.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 py-1" title={t.text}>
-                {t.picture ? <img src={trinketUrl(t.id)} alt="" width={32} height={32} className="w-8 h-8 object-contain shrink-0" /> : <span className="w-8 shrink-0" />}
-                <span className="text-[15px] leading-snug text-body-text">{t.name}</span>
+              <li key={t.id} className={ROW} title={t.text}>
+                <span className="w-4 shrink-0" />
+                {t.picture ? <img src={trinketUrl(t.id)} alt="" width={24} height={24} className="w-10 h-6 object-contain shrink-0" /> : <span className="w-10 shrink-0" />}
+                <span className="text-sm text-body-text">{t.name}</span>
               </li>
             ))}
           </ul>
@@ -126,10 +139,6 @@ function DeckCardTable({ deck, data, onZoom }: { deck: Deck; data: CcData; onZoo
   return (
     <div className="font-sans">
       <div className="sm:columns-2 gap-x-8">
-        <p className={`${HEADING} text-gray-400 mb-4 break-after-avoid`}>
-          Total cards
-          <span className="tabular-nums">{total(deck)}</span>
-        </p>
         {groups.length === 0 && <p className="m-0 mb-5 text-gray-400 text-sm">This deck has no cards.</p>}
         {sections.map((x) => (
           <section key={x.key} className="break-inside-avoid mb-5">
@@ -175,6 +184,7 @@ export function DeckDetailsDialog({
   const [fetched, setFetched] = useState<{ id: string; deck: PublishedDeck | null; error: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [zoom, setZoom] = useState<{ card: CcCard; art: number } | null>(null);
+  const [tab, setTab] = useState<'cards' | 'stats'>('cards');
 
   useScrollLock();
 
@@ -269,13 +279,29 @@ export function DeckDetailsDialog({
   else if (deck === null) body = <Message>There is no deck here.</Message>;
   else if (dataError && !data) body = <Retry error={dataError} retry={retryData} />;
   else if (!data) body = <Message>Loading...</Message>;
-  else if (cards) body = <DeckCardTable deck={cards} data={data} onZoom={(card, art) => setZoom({ card, art })} />;
+  else if (cards)
+    body =
+      tab === 'stats' ? <DeckStats data={data} deck={cards} columns /> : <DeckCardTable deck={cards} data={data} onZoom={(card, art) => setZoom({ card, art })} />;
   else
     body = (
       <p className="m-0 text-crimson-300 text-[15px]">
         This deck's cards cannot be shown here: {read && 'error' in read ? deckCodeReason(read.error).toLowerCase() : 'its code could not be read'}. The code may still import in the game.
       </p>
     );
+
+  const tabs = deck && data && cards && (
+    <PanelTabs
+      className="flex items-end gap-1"
+      variant="folder"
+      label="Deck details"
+      tabs={[
+        { id: 'cards', label: 'Cards', count: total(cards) },
+        { id: 'stats', label: 'Stats' },
+      ]}
+      value={tab}
+      onChange={setTab}
+    />
+  );
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 md:p-6 font-body" onClick={close}>
@@ -290,26 +316,29 @@ export function DeckDetailsDialog({
         onClick={(e) => e.stopPropagation()}
         className={`${tile ? '' : 'oz-panel-in'} relative w-full max-w-3xl max-h-full flex flex-col ${MODAL_PANEL_CLASS}`}
       >
-        <header className="relative shrink-0 px-5 md:px-7 pt-5 pb-4.5 border-b border-navy-600 flex flex-col md:flex-row md:items-end gap-4 md:gap-6">
-          <button onClick={requestClose} className={`absolute top-2.5 right-3 ${MODAL_CLOSE_CLASS}`} aria-label="Close">
-            &times;
-          </button>
-          <div className="min-w-0 flex-1 pr-6 md:pr-0">
-            <div className="flex items-center gap-3">
-              {deck && <AuraRow auras={deck.auras} />}
-              <h2 className="font-title font-normal text-2xl md:text-[28px] leading-[1.05] m-0 uppercase tracking-[.03em] wrap-break-word" style={MODAL_TITLE_STYLE}>
-                {deck ? deck.name : 'Deck'}
-              </h2>
+        <div className="shrink-0 bg-navy-700/45 border-b border-navy-600">
+          <header className="relative px-5 md:px-7 pt-4 md:pt-5 pb-3.5 md:pb-4.5 flex flex-col md:flex-row md:items-end gap-3 md:gap-6">
+            <button onClick={requestClose} className={`absolute top-0.5 right-1 p-2 ${MODAL_CLOSE_CLASS}`} aria-label="Close">
+              &times;
+            </button>
+            <div className="min-w-0 flex-1 pr-6 md:pr-0">
+              <div className="flex items-center gap-3">
+                {deck && <AuraRow auras={deck.auras} />}
+                <h2 className="font-title font-normal text-2xl md:text-[28px] leading-[1.05] m-0 uppercase tracking-[.03em] wrap-break-word" style={MODAL_TITLE_STYLE}>
+                  {deck ? deck.name : 'Deck'}
+                </h2>
+              </div>
+              {deck && (
+                <p className="m-0 mt-1.5">
+                  <CreatedLine deck={deck} />
+                </p>
+              )}
             </div>
-            {deck && (
-              <p className="m-0 mt-1.5">
-                <CreatedLine deck={deck} />
-              </p>
-            )}
-          </div>
-          {deck && <DeckActions deck={deck} cards={cards} data={data} uid={uid} variant="dialog" />}
-        </header>
-        <div className="min-h-0 overflow-y-auto overscroll-contain px-5 md:px-7 pt-5 pb-2">{body}</div>
+            {deck && <DeckActions deck={deck} cards={cards} data={data} uid={uid} variant="dialog" />}
+          </header>
+          {tabs && <div className="px-5 md:px-7 -mb-px">{tabs}</div>}
+        </div>
+        <div className="min-h-0 overflow-y-auto overscroll-contain bg-navy-900 px-5 md:px-7 pt-6 pb-4">{body}</div>
       </div>
       {zoom && <ZoomDialog card={zoom.card} art={zoom.art} onClose={() => setZoom(null)} />}
     </div>

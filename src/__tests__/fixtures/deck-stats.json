@@ -1,0 +1,1648 @@
+{
+ "note": "Written by scripts/temp/genDeckStatsFixture.ts from src/lib/deckStats.ts. Shared with the game (DeckStats.cs): both must give these numbers. Odds within 1e-9.",
+ "decks": [
+  {
+   "name": "Light Starter",
+   "code": "CC1-AQVMaWdodA8CAAEOAAEWAAIkAAIuAAFNAAJaAAFnAAxoAANpAANtAAN6AAGIAQACowEABLIBAAIBHqw",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 12,
+    "avgCost": 1.42,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 5,
+      "byAura": {
+       "neutral": 5
+      }
+     },
+     {
+      "cost": 1,
+      "n": 10,
+      "byAura": {
+       "neutral": 5,
+       "light": 5
+      }
+     },
+     {
+      "cost": 2,
+      "n": 7,
+      "byAura": {
+       "light": 7
+      }
+     },
+     {
+      "cost": 3,
+      "n": 3,
+      "byAura": {
+       "light": 3
+      }
+     },
+     {
+      "cost": 4,
+      "n": 1,
+      "byAura": {
+       "light": 1
+      }
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 12
+     },
+     {
+      "type": "spell",
+      "n": 10
+     },
+     {
+      "type": "artifact",
+      "n": 4
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "light",
+      "n": 16
+     },
+     {
+      "aura": "neutral",
+      "n": 10
+     }
+    ],
+    "balance": [
+     {
+      "aura": "light",
+      "demand": 26,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 11,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 28
+     },
+     {
+      "rarity": "silver",
+      "n": 10
+     },
+     {
+      "rarity": "gold",
+      "n": 2
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 20.83,
+    "avgLp": 42.08,
+    "traits": [
+     {
+      "trait": "Flight",
+      "n": 5
+     },
+     {
+      "trait": "Spectral",
+      "n": 3
+     },
+     {
+      "trait": "Defender",
+      "n": 2
+     },
+     {
+      "trait": "Fleet",
+      "n": 1
+     },
+     {
+      "trait": "Magiproof",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Water Starter",
+   "code": "CC1-AQVXYXRlcgwWAAIcAARhAANlAAJmAAVtAANwAAF6AAGIAQACrAEAArUBAAq2AQAFARFr",
+   "stats": {
+    "cards": 40,
+    "auras": 10,
+    "spells": 30,
+    "beasties": 17,
+    "avgCost": 1.64,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 4,
+      "byAura": {
+       "neutral": 4
+      }
+     },
+     {
+      "cost": 1,
+      "n": 10,
+      "byAura": {
+       "neutral": 5,
+       "water": 5
+      }
+     },
+     {
+      "cost": 2,
+      "n": 10,
+      "byAura": {
+       "water": 10
+      }
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 4,
+      "byAura": {
+       "water": 4
+      }
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 17
+     },
+     {
+      "type": "spell",
+      "n": 10
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 10
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "water",
+      "n": 19
+     },
+     {
+      "aura": "neutral",
+      "n": 9
+     }
+    ],
+    "balance": [
+     {
+      "aura": "water",
+      "demand": 30,
+      "supply": 10
+     },
+     {
+      "aura": "neutral",
+      "demand": 16,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 26
+     },
+     {
+      "rarity": "silver",
+      "n": 13
+     },
+     {
+      "rarity": "gold",
+      "n": 1
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 19.71,
+    "avgLp": 45.29,
+    "traits": [
+     {
+      "trait": "Defender",
+      "n": 3
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Forest Starter",
+   "code": "CC1-AQZGb3Jlc3QPAgABCwADFgACQgAMQwABRAABTgACTwACUwADbQADegABggEAAYgBAAKRAQAErQEAAgESAw",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 14,
+    "avgCost": 1,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 7,
+      "byAura": {
+       "neutral": 7
+      }
+     },
+     {
+      "cost": 1,
+      "n": 15,
+      "byAura": {
+       "forest": 10,
+       "neutral": 5
+      }
+     },
+     {
+      "cost": 2,
+      "n": 3,
+      "byAura": {
+       "forest": 3
+      }
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 5,
+      "n": 1,
+      "byAura": {
+       "forest": 1
+      }
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 14
+     },
+     {
+      "type": "spell",
+      "n": 11
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "forest",
+      "n": 14
+     },
+     {
+      "aura": "neutral",
+      "n": 12
+     }
+    ],
+    "balance": [
+     {
+      "aura": "forest",
+      "demand": 17,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 9,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 28
+     },
+     {
+      "rarity": "silver",
+      "n": 5
+     },
+     {
+      "rarity": "gold",
+      "n": 4
+     },
+     {
+      "rarity": "platinum",
+      "n": 3
+     }
+    ],
+    "avgAttack": 16.07,
+    "avgLp": 30,
+    "traits": [
+     {
+      "trait": "Convert",
+      "n": 4
+     },
+     {
+      "trait": "Flight",
+      "n": 2
+     },
+     {
+      "trait": "Spectral",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Earth Starter",
+   "code": "CC1-AQVFYXJ0aA8RAAEWAAIXAAIaAAQoAAIxAAwzAAFKAAJgAAFtAAN2AAJ6AAGDAQACrQEAAq8BAAMBGLk",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 14,
+    "avgCost": 2.04,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 6,
+      "byAura": {
+       "neutral": 6
+      }
+     },
+     {
+      "cost": 1,
+      "n": 3,
+      "byAura": {
+       "neutral": 3
+      }
+     },
+     {
+      "cost": 2,
+      "n": 8,
+      "byAura": {
+       "earth": 8
+      }
+     },
+     {
+      "cost": 3,
+      "n": 5,
+      "byAura": {
+       "earth": 5
+      }
+     },
+     {
+      "cost": 4,
+      "n": 1,
+      "byAura": {
+       "earth": 1
+      }
+     },
+     {
+      "cost": 5,
+      "n": 3,
+      "byAura": {
+       "earth": 3
+      }
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 14
+     },
+     {
+      "type": "spell",
+      "n": 11
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "earth",
+      "n": 17
+     },
+     {
+      "aura": "neutral",
+      "n": 9
+     }
+    ],
+    "balance": [
+     {
+      "aura": "earth",
+      "demand": 41,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 12,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 29
+     },
+     {
+      "rarity": "silver",
+      "n": 8
+     },
+     {
+      "rarity": "gold",
+      "n": 2
+     },
+     {
+      "rarity": "platinum",
+      "n": 1
+     }
+    ],
+    "avgAttack": 28.57,
+    "avgLp": 59.29,
+    "traits": [
+     {
+      "trait": "Stone Skin",
+      "n": 6
+     },
+     {
+      "trait": "Unblockable",
+      "n": 4
+     },
+     {
+      "trait": "Fleet",
+      "n": 3
+     },
+     {
+      "trait": "Defender",
+      "n": 1
+     },
+     {
+      "trait": "Regen",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Lightning Starter",
+   "code": "CC1-AQlMaWdodG5pbmcPDQACFgACagAMawACbAABbgABbwACcQACegABhgEAAogBAAKLAQACjAEABKcBAAKrAQADARA3",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 17,
+    "avgCost": 2,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 1,
+      "byAura": {
+       "neutral": 1
+      }
+     },
+     {
+      "cost": 1,
+      "n": 11,
+      "byAura": {
+       "neutral": 5,
+       "lightning": 6
+      }
+     },
+     {
+      "cost": 2,
+      "n": 4,
+      "byAura": {
+       "lightning": 4
+      }
+     },
+     {
+      "cost": 3,
+      "n": 7,
+      "byAura": {
+       "lightning": 7
+      }
+     },
+     {
+      "cost": 4,
+      "n": 3,
+      "byAura": {
+       "lightning": 3
+      }
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 17
+     },
+     {
+      "type": "spell",
+      "n": 8
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "lightning",
+      "n": 20
+     },
+     {
+      "aura": "neutral",
+      "n": 6
+     }
+    ],
+    "balance": [
+     {
+      "aura": "lightning",
+      "demand": 43,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 9,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 26
+     },
+     {
+      "rarity": "silver",
+      "n": 11
+     },
+     {
+      "rarity": "gold",
+      "n": 3
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 24.12,
+    "avgLp": 44.71,
+    "traits": [
+     {
+      "trait": "Fleet",
+      "n": 11
+     },
+     {
+      "trait": "Flight",
+      "n": 11
+     },
+     {
+      "trait": "First Strike",
+      "n": 4
+     },
+     {
+      "trait": "Spectral",
+      "n": 2
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Dark Starter",
+   "code": "CC1-AQREYXJrDwIAARQAARUAARYAAiIADCYAAm0AA3cABHoAAXwAAYgBAAKSAQAEpgEAAqoBAAO5AQABAQSc",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 14,
+    "avgCost": 1.58,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 5,
+      "byAura": {
+       "neutral": 5
+      }
+     },
+     {
+      "cost": 1,
+      "n": 9,
+      "byAura": {
+       "neutral": 5,
+       "dark": 4
+      }
+     },
+     {
+      "cost": 2,
+      "n": 4,
+      "byAura": {
+       "dark": 4
+      }
+     },
+     {
+      "cost": 3,
+      "n": 8,
+      "byAura": {
+       "dark": 6,
+       "neutral": 2
+      }
+     },
+     {
+      "cost": 4,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 14
+     },
+     {
+      "type": "spell",
+      "n": 11
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "dark",
+      "n": 14
+     },
+     {
+      "aura": "neutral",
+      "n": 12
+     }
+    ],
+    "balance": [
+     {
+      "aura": "dark",
+      "demand": 30,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 11,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 27
+     },
+     {
+      "rarity": "silver",
+      "n": 10
+     },
+     {
+      "rarity": "gold",
+      "n": 3
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 29.29,
+    "avgLp": 53.57,
+    "traits": [
+     {
+      "trait": "Flight",
+      "n": 4
+     },
+     {
+      "trait": "Fear",
+      "n": 1
+     },
+     {
+      "trait": "Regen",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Frost Starter",
+   "code": "CC1-AQVGcm9zdAwDAAYWAAI0AAFFAAJGAAxHAARIAANLAAVeAAF6AAGzAQABuwEAAgEaDw",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 15,
+    "avgCost": 1.46,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 1,
+      "byAura": {
+       "neutral": 1
+      }
+     },
+     {
+      "cost": 1,
+      "n": 17,
+      "byAura": {
+       "neutral": 3,
+       "frost": 14
+      }
+     },
+     {
+      "cost": 2,
+      "n": 6,
+      "byAura": {
+       "frost": 6
+      }
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 1,
+      "byAura": {
+       "frost": 1
+      }
+     },
+     {
+      "cost": 5,
+      "n": 1,
+      "byAura": {
+       "frost": 1
+      }
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 15
+     },
+     {
+      "type": "spell",
+      "n": 10
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "frost",
+      "n": 22
+     },
+     {
+      "aura": "neutral",
+      "n": 4
+     }
+    ],
+    "balance": [
+     {
+      "aura": "frost",
+      "demand": 34,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 4,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 20
+     },
+     {
+      "rarity": "silver",
+      "n": 11
+     },
+     {
+      "rarity": "gold",
+      "n": 8
+     },
+     {
+      "rarity": "platinum",
+      "n": 1
+     }
+    ],
+    "avgAttack": 25,
+    "avgLp": 46.67,
+    "traits": [
+     {
+      "trait": "Venomous",
+      "n": 6
+     },
+     {
+      "trait": "Flight",
+      "n": 1
+     },
+     {
+      "trait": "Spectral",
+      "n": 1
+     },
+     {
+      "trait": "Stone Skin",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Flame Starter",
+   "code": "CC1-AQVGbGFtZQ0WAAIoAAI3AAU8AAU9AAxQAAFVAAJ6AAGHAQABqQEABa0BAAKwAQABugEAAQEGug",
+   "stats": {
+    "cards": 40,
+    "auras": 12,
+    "spells": 28,
+    "beasties": 14,
+    "avgCost": 1.46,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 3,
+      "byAura": {
+       "neutral": 3
+      }
+     },
+     {
+      "cost": 1,
+      "n": 13,
+      "byAura": {
+       "neutral": 3,
+       "flame": 10
+      }
+     },
+     {
+      "cost": 2,
+      "n": 7,
+      "byAura": {
+       "flame": 7
+      }
+     },
+     {
+      "cost": 3,
+      "n": 1,
+      "byAura": {
+       "flame": 1
+      }
+     },
+     {
+      "cost": 4,
+      "n": 2,
+      "byAura": {
+       "flame": 2
+      }
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 14
+     },
+     {
+      "type": "spell",
+      "n": 11
+     },
+     {
+      "type": "artifact",
+      "n": 1
+     },
+     {
+      "type": "terra",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 12
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "flame",
+      "n": 20
+     },
+     {
+      "aura": "neutral",
+      "n": 6
+     }
+    ],
+    "balance": [
+     {
+      "aura": "flame",
+      "demand": 28,
+      "supply": 12
+     },
+     {
+      "aura": "neutral",
+      "demand": 10,
+      "supply": 0
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 28
+     },
+     {
+      "rarity": "silver",
+      "n": 7
+     },
+     {
+      "rarity": "gold",
+      "n": 3
+     },
+     {
+      "rarity": "platinum",
+      "n": 2
+     }
+    ],
+    "avgAttack": 33.21,
+    "avgLp": 30.71,
+    "traits": [
+     {
+      "trait": "Spectral",
+      "n": 7
+     },
+     {
+      "trait": "Fleet",
+      "n": 6
+     },
+     {
+      "trait": "Flight",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Edge: Special Auras and two-aura costs",
+   "code": "CC1-ASBFZGdlOiBTcGVjaWFsIEF1cmFzIGFuZCB0d28tYXVyYQYKAAESAAE9AASJAQACkAEAAp4BAAIAow",
+   "stats": {
+    "cards": 12,
+    "auras": 6,
+    "spells": 6,
+    "beasties": 6,
+    "avgCost": 3.5,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 1,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 2,
+      "n": 4,
+      "byAura": {
+       "multi": 4
+      }
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 1,
+      "byAura": {
+       "dark": 1
+      }
+     },
+     {
+      "cost": 7,
+      "n": 1,
+      "byAura": {
+       "neutral": 1
+      }
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 6
+     },
+     {
+      "type": "aura",
+      "n": 6
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "multi",
+      "n": 4
+     },
+     {
+      "aura": "dark",
+      "n": 1
+     },
+     {
+      "aura": "neutral",
+      "n": 1
+     }
+    ],
+    "balance": [
+     {
+      "aura": "dark",
+      "demand": 8,
+      "supply": 0
+     },
+     {
+      "aura": "earth",
+      "demand": 2,
+      "supply": 0
+     },
+     {
+      "aura": "forest",
+      "demand": 2,
+      "supply": 0
+     },
+     {
+      "aura": "lightning",
+      "demand": 2,
+      "supply": 0
+     },
+     {
+      "aura": "flame",
+      "demand": 0,
+      "supply": 4
+     },
+     {
+      "aura": "neutral",
+      "demand": 7,
+      "supply": 0
+     }
+    ],
+    "anySupply": 2,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 7
+     },
+     {
+      "rarity": "silver",
+      "n": 0
+     },
+     {
+      "rarity": "gold",
+      "n": 0
+     },
+     {
+      "rarity": "platinum",
+      "n": 5
+     }
+    ],
+    "avgAttack": 26.67,
+    "avgLp": 67.5,
+    "traits": [
+     {
+      "trait": "Fleet",
+      "n": 5
+     },
+     {
+      "trait": "Flight",
+      "n": 2
+     }
+    ]
+   },
+   "unmet": []
+  },
+  {
+   "name": "Edge: an aura no Aura card makes",
+   "code": "CC1-ASBFZGdlOiBhbiBhdXJhIG5vIEF1cmEgY2FyZCBtYWtlcwM3AAE7AAG1AQADAMs",
+   "stats": {
+    "cards": 5,
+    "auras": 3,
+    "spells": 2,
+    "beasties": 2,
+    "avgCost": 1,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 1,
+      "n": 2,
+      "byAura": {
+       "flame": 2
+      }
+     },
+     {
+      "cost": 2,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [
+     {
+      "type": "beastie",
+      "n": 2
+     },
+     {
+      "type": "aura",
+      "n": 3
+     }
+    ],
+    "cardAuras": [
+     {
+      "aura": "flame",
+      "n": 2
+     }
+    ],
+    "balance": [
+     {
+      "aura": "flame",
+      "demand": 2,
+      "supply": 0
+     },
+     {
+      "aura": "water",
+      "demand": 0,
+      "supply": 3
+     }
+    ],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 4
+     },
+     {
+      "rarity": "silver",
+      "n": 1
+     },
+     {
+      "rarity": "gold",
+      "n": 0
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 20,
+    "avgLp": 7.5,
+    "traits": [
+     {
+      "trait": "Fleet",
+      "n": 1
+     },
+     {
+      "trait": "Spectral",
+      "n": 1
+     }
+    ]
+   },
+   "unmet": [
+    "flame"
+   ]
+  },
+  {
+   "name": "Edge: empty",
+   "code": "CC1-AQtFZGdlOiBlbXB0eQAARg",
+   "stats": {
+    "cards": 0,
+    "auras": 0,
+    "spells": 0,
+    "beasties": 0,
+    "avgCost": 0,
+    "curve": [
+     {
+      "cost": 0,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 1,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 2,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 3,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 4,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 5,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 6,
+      "n": 0,
+      "byAura": {}
+     },
+     {
+      "cost": 7,
+      "n": 0,
+      "byAura": {}
+     }
+    ],
+    "types": [],
+    "cardAuras": [],
+    "balance": [],
+    "anySupply": 0,
+    "rarity": [
+     {
+      "rarity": "bronze",
+      "n": 0
+     },
+     {
+      "rarity": "silver",
+      "n": 0
+     },
+     {
+      "rarity": "gold",
+      "n": 0
+     },
+     {
+      "rarity": "platinum",
+      "n": 0
+     }
+    ],
+    "avgAttack": 0,
+    "avgLp": 0,
+    "traits": []
+   },
+   "unmet": []
+  }
+ ],
+ "odds": [
+  {
+   "size": 40,
+   "hits": 12,
+   "atLeast": 1,
+   "byTurn": [
+    0.9364906702368003,
+    0.9595849719688729,
+    0.9747406074805456,
+    0.9845184368429151,
+    0.990711062105749,
+    0.9945547605447494
+   ]
+  },
+  {
+   "size": 40,
+   "hits": 12,
+   "atLeast": 2,
+   "byTurn": [
+    0.6940005020500377,
+    0.7748305581122918,
+    0.8383398878754916,
+    0.8867401432192205,
+    0.9225921842145751,
+    0.9484303792767446
+   ]
+  },
+  {
+   "size": 40,
+   "hits": 4,
+   "atLeast": 1,
+   "byTurn": [
+    0.5522486048801838,
+    0.6065215012583434,
+    0.6557063136010504,
+    0.7001313053944633,
+    0.7401137980085348,
+    0.7759601706970128
+   ]
+  },
+  {
+   "size": 40,
+   "hits": 1,
+   "atLeast": 1,
+   "byTurn": [
+    0.17500000000000004,
+    0.19999999999999996,
+    0.22499999999999998,
+    0.25,
+    0.275,
+    0.30000000000000004
+   ]
+  },
+  {
+   "size": 60,
+   "hits": 3,
+   "atLeast": 2,
+   "byTurn": [
+    0.03354763296317942,
+    0.04418468731735825,
+    0.05610753945061364,
+    0.06925774400935125,
+    0.08357685563997663,
+    0.09900642898889533
+   ]
+  },
+  {
+   "size": 40,
+   "hits": 0,
+   "atLeast": 1,
+   "byTurn": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "size": 40,
+   "hits": 40,
+   "atLeast": 7,
+   "byTurn": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ]
+  },
+  {
+   "size": 45,
+   "hits": 10,
+   "atLeast": 3,
+   "byTurn": [
+    0.17221519263493168,
+    0.23998704820868,
+    0.3132539190992186,
+    0.3891374639501337,
+    0.4650210088010488,
+    0.5386726846857605
+   ]
+  }
+ ],
+ "chances": [
+  {
+   "size": 40,
+   "hits": 12,
+   "seen": 7,
+   "atLeast": 1,
+   "chance": 0.9364906702368003
+  },
+  {
+   "size": 40,
+   "hits": 12,
+   "seen": 0,
+   "atLeast": 1,
+   "chance": 0
+  },
+  {
+   "size": 10,
+   "hits": 3,
+   "seen": 20,
+   "atLeast": 1,
+   "chance": 1
+  },
+  {
+   "size": 40,
+   "hits": 12,
+   "seen": 7,
+   "atLeast": 0,
+   "chance": 1
+  }
+ ]
+}

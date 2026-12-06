@@ -3,7 +3,7 @@ import { auraIcon, auraLabel, faceUrl, terraIcon, traitIcon, typeLine, type CcCa
 import { splitClauses, textParts, type ClausePart } from '@/lib/cardText';
 import { copiesText } from '@/lib/deckRules';
 
-const STEP = 'w-8 h-8 md:w-7 md:h-7 flex items-center justify-center text-base leading-none rounded-full cursor-pointer disabled:opacity-35 disabled:cursor-default';
+const STEP = 'w-7 h-7 sm:w-8 sm:h-8 md:w-7 md:h-7 flex items-center justify-center text-base leading-none rounded-full cursor-pointer disabled:opacity-35 disabled:cursor-default';
 
 export function CostPips({ card }: { card: CcCard }) {
   if (card.cost.length === 0) return null;
@@ -54,13 +54,13 @@ function Rule({ part }: { part: Exclude<ClausePart, { kind: 'bonus' }> }) {
   );
 }
 
-export function CardRules({ card, named = false }: { card: CcCard; named?: boolean }) {
+export function CardRules({ card, named = false, typed = true }: { card: CcCard; named?: boolean; typed?: boolean }) {
   const { bonuses, rules } = useMemo(() => splitClauses(card.text), [card.text]);
   const row = 'flex items-center gap-x-2.5 gap-y-0.5 flex-wrap';
   const icon = 'w-5.5 h-5.5 object-contain';
   return (
     <div>
-      <p className="m-0 mb-1 font-sans text-[13px] text-gray-300">{typeLine(card)}</p>
+      {typed && <p className="m-0 mb-1 font-sans text-[13px] text-gray-300">{typeLine(card)}</p>}
       {(card.traits.length > 0 || bonuses.length > 0) && (
         <div className="mb-1.5 flex flex-col gap-1 font-sans text-[13px] tabular-nums">
           {card.traits.length > 0 && (
@@ -98,12 +98,12 @@ export function CardRules({ card, named = false }: { card: CcCard; named?: boole
 export function CardStepper({ card, art, count, total, whyNot, onAdd, onRemove }: Pick<CardTileProps, 'card' | 'art' | 'count' | 'total' | 'whyNot' | 'onAdd' | 'onRemove'>) {
   const text = copiesText(count, total, card.limit);
   return (
-    <div className="inline-flex items-center gap-1 p-1 rounded-full bg-navy-950/85 border border-navy-600 font-sans whitespace-nowrap">
+    <div className="inline-flex items-center gap-0.5 p-0.5 sm:gap-1 sm:p-1 rounded-full bg-navy-950/85 border border-navy-600 font-sans whitespace-nowrap">
       <button className={`${STEP} chip-idle`} disabled={count === 0} onClick={() => onRemove(card, art)} aria-label={`Remove a ${card.name}`}>
         &minus;
       </button>
       <span
-        className={`min-w-6 px-0.5 text-center text-sm tabular-nums ${count > 0 ? 'text-gold-100 font-bold' : 'text-gray-300'}`}
+        className={`min-w-6 px-0.5 text-center text-[13px] sm:text-sm tabular-nums ${count > 0 ? 'text-gold-100 font-bold' : 'text-gray-300'}`}
         aria-label={`${count} of this art in the deck${total !== count ? `, ${total} of the card` : ''}${card.limit > 0 ? `, limit ${card.limit}` : ''}`}
       >
         {text.own}
@@ -146,7 +146,7 @@ export const CardTile = memo(function CardTile({ card, art, count, total, whyNot
         <img src={faceUrl(card.id, art)} alt="" loading="lazy" decoding="async" width={240} height={336} className="h-full w-full object-contain rounded-[7px] block bg-navy-990" />
       </button>
       {art > 0 && (
-        <span className="absolute left-1/2 -translate-x-1/2 bottom-1.5 font-sans text-[10px] uppercase tracking-wider text-gold-100 bg-navy-950/85 border border-gold-600 px-1.5 leading-4 whitespace-nowrap pointer-events-none">
+        <span className="absolute left-1.5 sm:left-1/2 sm:-translate-x-1/2 bottom-1.5 font-sans text-[11px] uppercase tracking-wider text-gold-100 bg-navy-950/85 border border-gold-600 px-1.5 leading-4 whitespace-nowrap pointer-events-none">
           Alt art {art}
         </span>
       )}

@@ -147,7 +147,7 @@ export function CardPool({ data, deck, onAdd, onRemove, onZoom }: CardPoolProps)
         </div>
       ) : (
         <>
-          <div className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]">
+          <div className="grid gap-2 grid-cols-3 sm:gap-3 sm:grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] md:grid-cols-[repeat(auto-fill,minmax(10.5rem,1fr))]">
             {tiles.slice(0, shown).map(({ card, art }) => (
               <CardTile
                 key={`${card.id}#${art}`}

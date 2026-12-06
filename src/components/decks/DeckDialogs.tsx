@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { faceUrl, trinketUrl, type CcCard, type CcData } from '@/lib/cryptidClash';
+import { faceUrl, trinketUrl, typeLine, type CcCard, type CcData } from '@/lib/cryptidClash';
 import { cleanDeckName, deckCodeReason, readDeckCode, DECK_NAME_MAX, type Deck } from '@/lib/deckCode';
-import { FORM_INPUT_CLASS, FORM_LABEL_CLASS } from '@/components/modalStyles';
+import { FORM_INPUT_CLASS, FORM_LABEL_CLASS, MODAL_CARD_CLASS, MODAL_CLOSE_CLASS, MODAL_CONTAINER_CLASS, MODAL_DETAILS_CLASS, MODAL_TITLE_STYLE } from '@/components/modalStyles';
+import { CardBackBackdrop } from '@/components/CardBackBackdrop';
+import { TiltCard } from '@/components/gallery/TiltCard';
+import { useScrollLock } from '@/lib/useScrollLock';
 import { PublishDialogFrame } from '@/components/PublishDialogFrame';
 import { CREATOR_MAX } from '@/lib/deckRecord';
 import { countOf, whyNot, whyNotTrinket } from '@/lib/deckRules';
@@ -38,6 +41,8 @@ export function Dialog({ title, onClose, children, wide = false }: { title: stri
   );
 }
 
+const NO_MEASURE = { current: null };
+
 export function ZoomDialog({
   card, art, onClose, edit,
 }: {
@@ -46,37 +51,57 @@ export function ZoomDialog({
   onClose: () => void;
   edit?: { deck: Deck; onAdd: (card: CcCard, art: number) => void; onRemove: (card: CcCard, art: number) => void };
 }) {
+  useEscape(onClose);
+  useScrollLock();
   const why = edit ? whyNot(edit.deck, card, art) : null;
   return (
-    <Modal
-      label={card.name}
-      onClose={onClose}
-      backdrop="bg-navy-990/90"
-      className="flex flex-col md:flex-row gap-4 md:gap-6 max-h-[92vh] max-w-4xl w-full overflow-y-auto md:overflow-visible font-body"
-    >
-      <img src={faceUrl(card.id, art, 480)} alt={card.name} width={480} height={672} className="self-center md:self-start w-auto h-auto max-h-[52vh] md:max-h-[88vh] max-w-full md:max-w-104 rounded-xl shrink-0" />
-      <div className="min-w-0 flex-1 bg-panel-v border border-navy-600 p-4 md:p-5 md:self-start md:max-h-[88vh] md:overflow-y-auto">
-        <div className="flex items-start gap-3 mb-3">
-          <h2 className="font-title font-normal text-xl leading-tight text-white m-0 flex-1 uppercase tracking-[.04em]">{card.name}</h2>
-          <button onClick={onClose} className="text-gray-400 hover:text-white cursor-pointer text-2xl leading-none w-9 h-9 -mt-1 -mr-2" aria-label="Close">
-            &times;
-          </button>
-        </div>
-        <div className="text-[17px]">
-          <CardRules card={card} named />
-        </div>
-        <p className="m-0 mt-4 font-sans text-xs text-gray-400">
-          {card.limit > 0 ? `Spellbook Limit ${card.limit}` : 'No Spellbook Limit'}
-          {art > 0 ? ` · Alternate art ${art}` : ''}
-        </p>
-        {edit && (
-          <div className="mt-3 pt-3 border-t border-navy-700 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <CardStepper card={card} art={art} count={countOf(edit.deck, card.id, art)} total={countOf(edit.deck, card.id)} whyNot={why} onAdd={edit.onAdd} onRemove={edit.onRemove} />
-            <span className="font-sans text-xs text-gray-400">{why ?? 'In your deck'}</span>
-          </div>
-        )}
+    <div className="fixed inset-0 z-50 flex items-center justify-center font-body" onClick={onClose}>
+      <div className="oz-fade-in absolute inset-0 pointer-events-none">
+        <CardBackBackdrop />
       </div>
-    </Modal>
+      <div role="dialog" aria-modal="true" aria-label={card.name} className={MODAL_CONTAINER_CLASS}>
+        <div style={{ perspective: '800px' }} className="oz-panel-in shrink-0 pointer-events-auto" onClick={(e) => e.stopPropagation()}>
+          <TiltCard
+            key={`${card.id}-${art}`}
+            thumbnailUrl={faceUrl(card.id, art, 480)}
+            alt={card.name}
+            className={MODAL_CARD_CLASS}
+            holo={null}
+            layoutType="BasicNoAttack"
+            borderless={false}
+            popOutUrl={null}
+            measureRoot={NO_MEASURE}
+            measureKey={card.id}
+          />
+        </div>
+        <div className={`relative ${MODAL_DETAILS_CLASS} oz-panel-in [animation-delay:140ms] md:max-h-[80vh] md:overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
+          <div className="relative px-5 pt-4.5 pb-4 border-b border-navy-600">
+            <button onClick={onClose} className={`absolute top-2.5 right-3 ${MODAL_CLOSE_CLASS}`} aria-label="Close">
+              &times;
+            </button>
+            <span className="block font-title text-[10px] uppercase tracking-[.18em] text-gold-500 mb-1.75 mr-6.5">{typeLine(card)}</span>
+            <h2 className="font-title font-normal text-[23px] leading-[1.1] m-0 mr-5" style={MODAL_TITLE_STYLE}>
+              {card.name}
+            </h2>
+          </div>
+          <div className="px-5 py-4 flex flex-col gap-3">
+            <div className="text-[17px]">
+              <CardRules card={card} named typed={false} />
+            </div>
+            <span className="text-sm text-gray-400 leading-normal">
+              {card.limit > 0 ? `Spellbook Limit ${card.limit}` : 'No Spellbook Limit'}
+              {art > 0 ? ` · Alternate art ${art}` : ''}
+            </span>
+          </div>
+          {edit && (
+            <div className="mt-auto px-5 pt-3.5 pb-4 border-t border-navy-600 bg-navy-950 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <CardStepper card={card} art={art} count={countOf(edit.deck, card.id, art)} total={countOf(edit.deck, card.id)} whyNot={why} onAdd={edit.onAdd} onRemove={edit.onRemove} />
+              <span className="font-sans text-[13px] text-gray-400">{why ?? 'In your deck'}</span>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   );
 }
 

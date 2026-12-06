@@ -3,12 +3,13 @@ import { Link, useLocation } from 'react-router-dom';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SiteFooter } from '@/components/SiteFooter';
 
+export const TAB_IDLE = 'text-gray-400 bg-navy-800 border border-navy-600 hover:text-white hover:bg-navy-700 transition-colors';
 const TAB = 'inline-flex items-center h-9 font-title font-normal text-xs tracking-[.07em] uppercase px-4 cursor-pointer';
 
 export function DecksShell({
   actions, sideRef, children,
 }: {
-  sideRef?: (host: HTMLElement | null) => void; 
+  sideRef?: (host: HTMLElement | null) => void;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -22,7 +23,7 @@ export function DecksShell({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5 mb-5 min-h-9">
           {/* Which game */}
           <label className="relative inline-flex items-center h-9 bg-navy-900 border border-navy-600" title="OpenZoo TCG decks are coming">
-            <span className="pl-3 pr-2 font-sans text-[10px] font-semibold uppercase tracking-wider text-gold-400">Game</span>
+            <span className="pl-3 pr-2 font-sans text-[11px] font-semibold uppercase tracking-wider text-gold-400">Game</span>
             <select
               disabled
               value="cryptid-clash"
@@ -39,10 +40,10 @@ export function DecksShell({
           </label>
           {/* The section's two views */}
           <nav className="inline-flex" aria-label="Decks">
-            <Link to="/decks" aria-current={building ? undefined : 'page'} className={`${TAB} ${building ? 'chip-idle' : 'chip-selected relative z-1'}`}>
+            <Link to="/decks" aria-current={building ? undefined : 'page'} className={`${TAB} ${building ? TAB_IDLE : 'chip-selected relative z-1'}`}>
               All decks
             </Link>
-            <Link to="/decks/build" aria-current={building ? 'page' : undefined} className={`${TAB} -ml-px ${building ? 'chip-selected relative z-1' : 'chip-idle'}`}>
+            <Link to="/decks/build" aria-current={building ? 'page' : undefined} className={`${TAB} -ml-px ${building ? 'chip-selected relative z-1' : TAB_IDLE}`}>
               Deck builder
             </Link>
           </nav>

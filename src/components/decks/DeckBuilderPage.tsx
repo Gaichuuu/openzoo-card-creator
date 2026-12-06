@@ -10,10 +10,12 @@ import { addCard, addTrinket, aurasOf, cardsProblem, fitToRules, isBlank, proble
 import { useDeckStore } from './useDeckStore';
 import { copyText, useCcData } from './useCcData';
 import { DecksShell, LoadState } from './DecksShell';
+import { PanelTabs } from './deckParts';
 import { CardPool } from './CardPool';
 import { DeckList } from './DeckList';
+import { DeckStats } from './DeckStats';
 import { ImportDialog, PublishDialog, TrinketDialog, ZoomDialog } from './DeckDialogs';
-import { DANGER_LINK, HINT, SECTION_BUTTON, SECTION_LABEL } from '@/components/card-editor/editorStyles';
+import { DANGER_LINK, HINT, SECTION_BUTTON } from '@/components/card-editor/editorStyles';
 import { ACTION, useFlash } from './deckUi';
 
 export function DeckBuilderPage() {
@@ -38,7 +40,10 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
   const { deck, creator, editing, remixOf, notes, setDeck, setCreator, setNotes, detach, published, reset } = useDeckStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [view, setView] = useState<'cards' | 'deck'>('cards');
+  const wide = useSyncExternalStore(watchWide, isWide, () => true);
+  const [view, setView] = useState<'cards' | 'deck' | 'stats'>('cards');
+  const [sideTab, setSideTab] = useState<'deck' | 'stats'>('deck'); // the desktop panel's tab
+  const tab = wide ? sideTab : view === 'stats' ? 'stats' : 'deck';
   const [zoom, setZoom] = useState<{ card: CcCard; art: number } | null>(null);
   const [dialog, setDialog] = useState<'import' | 'trinket' | 'publish' | null>(null);
   const [linked, setLinked] = useState<Deck | null>(null); // a deck that came in the link
@@ -47,7 +52,6 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
   const [busy, setBusy] = useState(false);
   const [publishError, setPublishError] = useState('');
 
-  const wide = useSyncExternalStore(watchWide, isWide, () => true);
   const trinketIds = useMemo(() => data.trinkets.map((t) => t.id), [data.trinkets]);
   const count = total(deck);
   const why = useMemo(() => problem(deck, data.cards), [deck, data.cards]);
@@ -150,7 +154,17 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
     <div className="flex flex-col font-sans lg:h-full lg:min-h-0">
       <div className="px-4 pt-3.5 pb-3 flex flex-col gap-1.5 border-b border-navy-700">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-[15px] font-bold text-white m-0">Deck</h2>
+        <h2 className="text-[15px] font-bold text-white m-0 lg:hidden">{tab === 'stats' ? 'Stats' : 'Deck'}</h2>
+        <PanelTabs
+          className="hidden lg:flex"
+          label="Deck panel"
+          tabs={[
+            { id: 'deck', label: 'Deck' },
+            { id: 'stats', label: 'Stats' },
+          ]}
+          value={sideTab}
+          onChange={setSideTab}
+        />
         {clearing ? (
           <span className="text-xs text-gray-400">
             Start an empty deck?{' '}
@@ -180,7 +194,10 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
       {editing && <p className={`m-0 ${HINT}`}>Editing your published deck "{editing.name}".</p>}
       </div>
 
-      <div className="px-4 py-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto">
+      <div className={`px-4 py-4 lg:flex-1 lg:min-h-0 lg:overflow-y-auto ${tab === 'stats' ? 'bg-navy-900' : ''}`}>
+      {tab === 'stats' ? (
+        <DeckStats data={data} deck={deck} />
+      ) : (
       <DeckList
         data={data}
         deck={deck}
@@ -192,11 +209,11 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
         onRemoveTrinket={(id) => setDeck(removeTrinket(deck, id))}
         onPickTrinket={() => setDialog('trinket')}
       />
+      )}
       </div>
 
       <div className="px-4 pt-3.5 pb-4 flex flex-col gap-3 border-t border-navy-600 bg-navy-900">
       <div className="space-y-2">
-        <div className={SECTION_LABEL}>Deck code</div>
         <div className="flex flex-wrap gap-1.5">
           <button className={`${SECTION_BUTTON} cursor-pointer`} onClick={paste} title="Loads the deck code on your clipboard">
             Paste code
@@ -263,15 +280,15 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
         </div>
       )}
 
-      <div className="lg:hidden flex gap-1.5 mb-4 sticky top-(--site-header-h) z-5 bg-navy-950 py-2">
-        {(['cards', 'deck'] as const).map((v) => (
+      <div className="lg:hidden flex gap-1.5 mb-4 sticky top-(--site-header-shown) transition-[top] duration-200 z-5 bg-navy-950 py-2">
+        {(['cards', 'deck', 'stats'] as const).map((v) => (
           <button
             key={v}
             onClick={() => setView(v)}
             aria-pressed={view === v}
             className={`flex-1 font-title font-normal text-xs tracking-[.07em] uppercase px-3 py-2.5 cursor-pointer ${view === v ? 'chip-selected' : 'chip-idle'}`}
           >
-            {v === 'cards' ? 'Cards' : `Deck (${count})`}
+            {v === 'cards' ? 'Cards' : v === 'deck' ? `Deck (${count})` : 'Stats'}
           </button>
         ))}
       </div>
@@ -279,7 +296,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
       <div className={view === 'cards' ? 'oz-fade-in lg:animate-none' : 'hidden lg:block'}>
         <CardPool data={data} deck={deck} onAdd={onAdd} onRemove={onRemove} onZoom={onZoom} />
       </div>
-      {wide ? side && createPortal(deckPanel, side) : <div className={`bg-navy-900 bg-panel-v border border-navy-600 ${view === 'deck' ? 'oz-fade-in' : 'hidden'}`}>{deckPanel}</div>}
+      {wide ? side && createPortal(deckPanel, side) : <div className={`bg-navy-900 bg-panel-v border border-navy-600 ${view === 'cards' ? 'hidden' : 'oz-fade-in'}`} key={view}>{deckPanel}</div>}
 
       {zoom && <ZoomDialog card={zoom.card} art={zoom.art} onClose={() => setZoom(null)} edit={{ deck, onAdd, onRemove }} />}
       {dialog === 'import' && <ImportDialog data={data} replacing={count} onImport={take} onClose={() => setDialog(null)} />}

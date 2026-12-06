@@ -193,6 +193,11 @@
 
 :root {
   --site-header-h: 3.75rem;
+  --site-header-shown: var(--site-header-h);
+}
+
+:root[data-header-away] {
+  --site-header-shown: 0px;
 }
 
 @font-face {
