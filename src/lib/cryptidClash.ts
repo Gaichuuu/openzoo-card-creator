@@ -21,6 +21,7 @@ export interface CcCard {
   tribe: string; // "Fearsome Critter"
   potion: boolean; 
   traits: string[];
+  set?: string;
   terras: string[];
   text: string[]; // the printed text
   rarity: string;
@@ -116,11 +117,12 @@ export interface PoolFilter {
   auras: string[]; 
   terra: string;
   trait: string;
+  set: string;
   search: string;
   sort: Sort;
 }
 
-export const NO_FILTER: PoolFilter = { kind: 'ALL', auras: [], terra: '', trait: '', search: '', sort: 'A - Z' };
+export const NO_FILTER: PoolFilter = { kind: 'ALL', auras: [], terra: '', trait: '', set: '', search: '', sort: 'A - Z' };
 
 const byName = (a: CcCard, b: CcCard) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
@@ -133,6 +135,7 @@ export function filterCards(cards: CcCard[], f: PoolFilter): CcCard[] {
       (f.auras.length === 0 || c.auras.some((a) => f.auras.includes(a))) &&
       (!f.terra || c.terras.includes(f.terra)) &&
       (!f.trait || c.traits.includes(f.trait)) &&
+      (!f.set || c.set === f.set) &&
       (!words || c.name.toLowerCase().includes(words) || c.text.some((t) => t.toLowerCase().includes(words))),
   );
   return found.sort((a, b) => {
@@ -146,6 +149,13 @@ export function filterCards(cards: CcCard[], f: PoolFilter): CcCard[] {
 
 export function terrasOf(cards: CcCard[]): string[] {
   return [...new Set(cards.flatMap((c) => c.terras))].sort();
+}
+
+export const SETS = ['CN', 'NF', 'WN', 'UFO', 'Seance', 'Native'] as const;
+
+export function setsOf(cards: CcCard[]): string[] {
+  const have = new Set(cards.map((c) => c.set ?? ''));
+  return SETS.filter((s) => have.has(s));
 }
 
 export function traitsOf(cards: CcCard[]): string[] {
