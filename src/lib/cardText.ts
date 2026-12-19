@@ -42,8 +42,8 @@ export interface TextSymbol {
 
 const AURAS: readonly string[] = ELEMENTS;
 const STATUSES: readonly string[] = STATUS_EFFECTS;
-const TEXT_TRAITS = ['Burrow', 'Convert', 'Defender', 'Fear', 'First Strike', 'Flash', 'Fleet', 'Flight', 'Invisible', 'Magiproof', 'Regen', 'Spectral',
-  'Stone Skin', 'Unblockable', 'Venomous', ...Object.keys(TRAIT_ALIASES)];
+const TEXT_TRAITS = ['Burrow', 'Convert', 'Defender', 'Fear', 'First Strike', 'Flash', 'Fleet', 'Flight', 'Immortal', 'Invisible', 'Magiproof', 'Regen', 'Spectral',
+  'Stone Skin', 'Trap', 'Unblockable', 'Venomous', ...Object.keys(TRAIT_ALIASES)];
 
 export function symbolFor(word: string): TextSymbol | null {
   const w = word.trim();

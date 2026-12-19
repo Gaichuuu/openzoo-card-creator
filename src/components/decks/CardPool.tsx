@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
-import { KINDS, NO_FILTER, SORTS, auraIcon, auraLabel, filterCards, terrasOf, traitsOf, type CcCard, type CcData, type PoolFilter, type Sort } from '@/lib/cryptidClash';
+import { KINDS, NO_FILTER, SORTS, auraIcon, auraLabel, filterCards, setsOf, terrasOf, traitsOf, type CcCard, type CcData, type PoolFilter, type Sort } from '@/lib/cryptidClash';
 import type { Deck } from '@/lib/deckCode';
 import { countOf, whyNot } from '@/lib/deckRules';
 import { CardHoverBox, CardTile } from './CardTile';
@@ -56,6 +56,7 @@ export function CardPool({ data, deck, onAdd, onRemove, onZoom }: CardPoolProps)
   };
   const terras = useMemo(() => terrasOf(data.cards), [data.cards]);
   const traits = useMemo(() => traitsOf(data.cards), [data.cards]);
+  const sets = useMemo(() => setsOf(data.cards), [data.cards]);
   const tiles = useMemo(
     () => filterCards(data.cards, filter).flatMap((card) => card.arts.map((art) => ({ card, art }))),
     [data.cards, filter],
@@ -65,7 +66,7 @@ export function CardPool({ data, deck, onAdd, onRemove, onZoom }: CardPoolProps)
   return (
     <section className="min-w-0">
       <div className="flex flex-col gap-2.5 mb-4 lg:sticky lg:top-(--site-header-h) lg:z-5 lg:bg-navy-950 lg:-mx-6 lg:px-6 lg:-mt-2 lg:pt-2 lg:pb-3 lg:border-b lg:border-navy-700">
-        <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_170px_150px_120px] gap-2">
+        <div className="grid grid-cols-2 md:grid-cols-[minmax(0,1fr)_170px_150px_110px_120px] gap-2">
           <input
             type="search"
             value={filter.search}
@@ -91,7 +92,15 @@ export function CardPool({ data, deck, onAdd, onRemove, onZoom }: CardPoolProps)
               </option>
             ))}
           </select>
-          <select value={filter.sort} onChange={(e) => set({ sort: e.target.value as Sort })} aria-label="Sort" className={`${SELECT} col-span-2 md:col-span-1`}>
+          <select value={filter.set} onChange={(e) => set({ set: e.target.value })} aria-label="Set" className={SELECT}>
+            <option value="">Set: any</option>
+            {sets.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+          <select value={filter.sort} onChange={(e) => set({ sort: e.target.value as Sort })} aria-label="Sort" className={SELECT}>
             {SORTS.map((s) => (
               <option key={s} value={s}>
                 Sort: {s}

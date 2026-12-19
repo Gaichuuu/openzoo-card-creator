@@ -31,6 +31,13 @@ if [ ! -f "${BUILD_DIR}/index.html" ] || ! ls "${BUILD_DIR}"/Build/*.loader.js >
   exit 1
 fi
 
+if [ -f "${BUILD_DIR}/deck_code_table.json" ] && [ -z "${PLAY_SKIP_CARD_CHECK:-}" ] \
+   && ! cmp -s "${BUILD_DIR}/deck_code_table.json" "${PROJECT_ROOT}/public/cryptid-clash/deck_code_table.json"; then
+  echo "Error: this build's cards differ from the deck builder's (public/cryptid-clash/deck_code_table.json)."
+  echo "  Run python3 docs/sync_web.py in the game project, or set PLAY_SKIP_CARD_CHECK=1 to upload anyway."
+  exit 1
+fi
+
 node "${PROJECT_ROOT}/scripts/announce.mjs" prepare play "${BUILD_DIR}"
 
 echo "==> Build: ${BUILD_DIR} ($(du -sh "${BUILD_DIR}" | cut -f1))"
