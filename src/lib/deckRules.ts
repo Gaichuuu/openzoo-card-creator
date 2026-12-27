@@ -24,8 +24,15 @@ export function copiesText(own: number, all: number, limit: number): { own: stri
   return { own: String(own), rest: all === own ? of : ` · ${all}${of}` };
 }
 
+export function notWithIn(deck: Deck, card: CcCard): { id: string; name: string } | null {
+  for (const other of card.not_with ?? []) if (countOf(deck, other.id) > 0) return other;
+  return null;
+}
+
 export function whyNot(deck: Deck, card: CcCard, art: number): string | null {
   if (!card.arts.includes(art)) return 'No such art';
+  const other = notWithIn(deck, card);
+  if (other) return `${card.name} and ${other.name} cannot be in one deck`;
   if (countOf(deck, card.id) >= limitOf(card)) return `Limit ${card.limit} per deck`;
   if (total(deck) >= MAX_CARDS) return `At most ${MAX_CARDS} cards per deck`;
   return null;
@@ -75,6 +82,10 @@ export function cardsProblem(deck: Deck, cards?: CcCard[]): string | null {
   if (cards) {
     for (const card of cards) {
       if (card.limit > 0 && countOf(deck, card.id) > card.limit) return `${card.name}: limit ${card.limit} per deck`;
+    }
+    for (const card of cards) {
+      const other = countOf(deck, card.id) > 0 ? notWithIn(deck, card) : null;
+      if (other) return `${card.name} and ${other.name} cannot be in one deck`;
     }
   }
   const n = total(deck);

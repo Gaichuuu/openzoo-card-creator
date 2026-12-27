@@ -1167,13 +1167,13 @@
   },
   {
    "name": "Edge: Special Auras and two-aura costs",
-   "code": "CC1-ASBFZGdlOiBTcGVjaWFsIEF1cmFzIGFuZCB0d28tYXVyYQYKAAESAAE9AASJAQACkAEAAp4BAAIAow",
+   "code": "CC1-ASBFZGdlOiBTcGVjaWFsIEF1cmFzIGFuZCB0d28tYXVyYQcKAAESAAE9AASJAQACkAEAAp4BAAKfAgACAD0",
    "stats": {
-    "cards": 12,
+    "cards": 14,
     "auras": 6,
-    "spells": 6,
-    "beasties": 6,
-    "avgCost": 3.5,
+    "spells": 8,
+    "beasties": 8,
+    "avgCost": 3.38,
     "curve": [
      {
       "cost": 0,
@@ -1194,8 +1194,10 @@
      },
      {
       "cost": 3,
-      "n": 0,
-      "byAura": {}
+      "n": 2,
+      "byAura": {
+       "multi": 2
+      }
      },
      {
       "cost": 4,
@@ -1225,7 +1227,7 @@
     "types": [
      {
       "type": "beastie",
-      "n": 6
+      "n": 8
      },
      {
       "type": "aura",
@@ -1235,7 +1237,7 @@
     "cardAuras": [
      {
       "aura": "multi",
-      "n": 4
+      "n": 6
      },
      {
       "aura": "dark",
@@ -1254,8 +1256,13 @@
      },
      {
       "aura": "earth",
-      "demand": 2,
+      "demand": 6,
       "supply": 0
+     },
+     {
+      "aura": "flame",
+      "demand": 2,
+      "supply": 4
      },
      {
       "aura": "forest",
@@ -1268,11 +1275,6 @@
       "supply": 0
      },
      {
-      "aura": "flame",
-      "demand": 0,
-      "supply": 4
-     },
-     {
       "aura": "neutral",
       "demand": 7,
       "supply": 0
@@ -1282,7 +1284,7 @@
     "rarity": [
      {
       "rarity": "bronze",
-      "n": 7
+      "n": 9
      },
      {
       "rarity": "silver",
@@ -1297,15 +1299,23 @@
       "n": 5
      }
     ],
-    "avgAttack": 26.67,
-    "avgLp": 67.5,
+    "avgAttack": 27.5,
+    "avgLp": 75.63,
     "traits": [
      {
       "trait": "Fleet",
       "n": 5
      },
      {
+      "trait": "Defender",
+      "n": 2
+     },
+     {
       "trait": "Flight",
+      "n": 2
+     },
+     {
+      "trait": "Stone Skin",
       "n": 2
      }
     ]

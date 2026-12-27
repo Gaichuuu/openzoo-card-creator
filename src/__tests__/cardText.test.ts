@@ -47,7 +47,7 @@ describe('a card clause, split for showing', () => {
   });
 
   it('X.6 every bracketed name in the exported card text is a symbol or one of the known plain ones', () => {
-    const plain = new Set(['Roll', 'Flip', 'including your own', 'Light Aura', '1', 'rounded down', 'this effect does not stack']);
+    const plain = new Set(['Roll', 'Flip', 'including your own', 'Light Aura', '1', 'rounded down', 'this effect does not stack', 'X DMG']);
     const unknown = new Set<string>();
     for (const card of cardsFile.cards)
       for (const line of card.text)

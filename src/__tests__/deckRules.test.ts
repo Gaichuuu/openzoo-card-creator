@@ -177,6 +177,19 @@ describe('deck rules', () => {
     const deck: Deck = { name: 'Over', lines: [{ card: limited.id, art: 0, count: 5 }, { card: 'flame-aura', art: 0, count: 40 }], trinkets: [] };
     expect(problem(deck, data.cards)).toBe(`${limited.name}: limit 3 per deck`);
   });
+  it('R.15 New Beginnings and New Year\'s New Beginnings are never in one deck, as in the game', () => {
+    const nb = card('new-beginnings');
+    const ny = card('new-years-new-beginnings');
+    const why = 'New Year\'s New Beginnings and New Beginnings cannot be in one deck';
+    let deck = addCard(empty(), nb, 0);
+    expect(whyNot(deck, ny, 0)).toBe(why);
+    expect(addCard(deck, ny, 0)).toBe(deck);
+    deck = addCard(empty(), ny, 0);
+    expect(whyNot(deck, nb, 0)).toBe('New Beginnings and New Year\'s New Beginnings cannot be in one deck');
+    const both: Deck = { name: 'Test', lines: [{ card: nb.id, art: 0, count: 1 }, { card: ny.id, art: 0, count: 1 }], trinkets: [] };
+    expect(cardsProblem(both, data.cards)).toMatch(/cannot be in one deck$/);
+    expect(whyNot(removeCard(deck, ny.id, 0), nb, 0)).toBeNull();
+  });
 });
 
 describe('the deck size cap', () => {
