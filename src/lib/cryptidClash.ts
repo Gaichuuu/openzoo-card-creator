@@ -30,6 +30,7 @@ export interface CcCard {
   limit: number; // Spellbook Limit
   collectible: boolean;
   arts: number[]; // 0 is the default illustration
+  not_with?: { id: string; name: string }[];
 }
 
 export interface CcTrinket {
