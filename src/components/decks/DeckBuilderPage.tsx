@@ -37,7 +37,7 @@ function watchWide(changed: () => void) {
 }
 
 function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
-  const { deck, creator, editing, remixOf, notes, setDeck, setCreator, setNotes, detach, published, reset } = useDeckStore();
+  const { deck, creator, editing, remixOf, notes, setDeck, setCreator, setNotes, detach, reset } = useDeckStore();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const wide = useSyncExternalStore(watchWide, isWide, () => true);
@@ -82,18 +82,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
     setParams({}, { replace: true });
   }, [linkCode, data.table, take, setParams, setNotes]);
 
-  const paste = async () => {
-    let text: string;
-    try {
-      text = await navigator.clipboard.readText();
-    } catch {
-      setDialog('import');
-      return;
-    }
-    const read = readDeckCode(text, data.table);
-    if ('error' in read) say(text.trim() ? `The clipboard holds no deck code: ${deckCodeReason(read.error).toLowerCase()}.` : 'The clipboard is empty: copy a deck code first.', true);
-    else take(read.deck);
-  };
+  const paste = () => setDialog('import');
 
   const [touched, setTouched] = useState<{ key: string; n: number } | null>(null);
   const touch = useCallback((card: CcCard, art: number) => setTouched((t) => ({ key: `${card.id}#${art}`, n: (t?.n ?? 0) + 1 })), []);
@@ -135,7 +124,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
           body: JSON.stringify({ deckId: id }),
         }).catch(() => {});
       }
-      published({ id, name: cleanDeckName(deck.name) });
+      reset();
       setDialog(null);
       navigate('/decks');
     } catch (e) {
@@ -215,7 +204,7 @@ function Builder({ data, side }: { data: CcData; side: HTMLElement | null }) {
       <div className="px-4 pt-3.5 pb-4 flex flex-col gap-3 border-t border-navy-600 bg-navy-900">
       <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
-          <button className={`${SECTION_BUTTON} cursor-pointer`} onClick={paste} title="Loads the deck code on your clipboard">
+          <button className={`${SECTION_BUTTON} cursor-pointer`} onClick={paste} title="Paste a deck code to load it">
             Paste code
           </button>
           <button

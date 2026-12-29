@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { createJSONStorage, persist } from 'zustand/middleware';
 import type { Deck } from '@/lib/deckCode';
 import type { CcData } from '@/lib/cryptidClash';
 import type { PublishedDeck } from '@/lib/deckRecord';
@@ -21,11 +21,17 @@ interface DeckStore {
   setDeck: (deck: Deck) => void;
   setCreator: (creator: string) => void;
   open: (deck: Deck, as: { editing?: DeckOrigin; remixOf?: DeckOrigin }, notes?: string[]) => void;
-  published: (origin: DeckOrigin) => void;
   reset: () => void;
 }
 
 export const EMPTY_DECK: Deck = { name: '', lines: [], trinkets: [] };
+
+const STORE_KEY = 'openzoo-cc-deck';
+try {
+  localStorage.removeItem(STORE_KEY);
+} catch {
+  /* storage unavailable */
+}
 
 export const useDeckStore = create<DeckStore>()(
   persist(
@@ -40,10 +46,9 @@ export const useDeckStore = create<DeckStore>()(
       setDeck: (deck) => set({ deck }),
       setCreator: (creator) => set({ creator }),
       open: (deck, as, notes = []) => set({ deck, editing: as.editing ?? null, remixOf: as.remixOf ?? null, notes }),
-      published: (origin) => set({ editing: origin }),
       reset: () => set({ deck: EMPTY_DECK, editing: null, remixOf: null, notes: [] }),
     }),
-    { name: 'openzoo-cc-deck', version: 1 },
+    { name: STORE_KEY, version: 1, storage: createJSONStorage(() => sessionStorage) },
   ),
 );
 
